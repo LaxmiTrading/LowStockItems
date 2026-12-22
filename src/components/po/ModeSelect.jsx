@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import Checkbox from '../Checkbox';
+import { Check, Chevron } from '../ui/Floating';
 
 /**
  * Quantity-mode dropdown. A list rather than a stack of cards, so the inputs a
@@ -93,17 +94,14 @@ export default function ModeSelect({
 				onKeyDown={onKeyDown}
 				aria-haspopup="listbox"
 				aria-expanded={open}
-				className={`w-full h-[38px] px-3 border rounded bg-surface flex items-center justify-between gap-2 cursor-pointer text-left transition-colors duration-150 ${
-					open
-						? 'border-brand'
-						: 'border-line-2 hover:border-muted-4'
-				}`}>
+				type="button"
+				className="lp-trigger">
 				{multiple ? (
 					chosen.length === 0 ? (
-						<span className="text-[13.5px] text-muted-3">{placeholder}</span>
+						<span className="lp-label lp-placeholder">{placeholder}</span>
 					) : (
 						<span
-							className="min-w-0 text-[13px] font-bold text-body truncate"
+							className="lp-label"
 							title={options
 								.filter(isChosen)
 								.map((o) => `${o.n}. ${o.name}`)
@@ -112,26 +110,13 @@ export default function ModeSelect({
 						</span>
 					)
 				) : selected ? (
-					<span
-						className="min-w-0 text-[13px] font-bold text-body truncate"
-						title={selected.desc}>
+					<span className="lp-label" title={selected.desc}>
 						{selected.n}. {selected.name}
 					</span>
 				) : (
-					<span className="text-[13.5px] text-muted-3">{placeholder}</span>
+					<span className="lp-label lp-placeholder">{placeholder}</span>
 				)}
-				<svg
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="2"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					className={`text-muted flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
-					<path d="M6 9l6 6 6-6" />
-				</svg>
+				<Chevron />
 			</button>
 
 			{open && (
@@ -139,28 +124,20 @@ export default function ModeSelect({
 					ref={listRef}
 					role="listbox"
 					aria-multiselectable={multiple || undefined}
-					className="animate-slide-down absolute top-[calc(100%+5px)] left-0 right-0 bg-surface border border-line-2 rounded shadow-pop z-40 overflow-auto max-h-[320px]">
+					className="lp-pop animate-fade-in absolute top-[calc(100%+4px)] left-0 right-0 z-40 max-h-[340px] gap-0.5">
 					{options.map((o, i) => {
 						const isActive = i === active;
-						// Solid brand would swallow a ticked checkbox, which is the one
-						// thing a multi-select row has to keep showing — so the
-						// highlight there is a tint rather than a fill.
-						const dark = isActive && !multiple;
+						const on = multiple ? isChosen(o) : o.id === value;
 						return (
 							<div
 								key={o.id}
 								data-idx={i}
 								role="option"
-								aria-selected={multiple ? isChosen(o) : o.id === value}
+								aria-selected={on}
+								data-active={isActive}
 								onMouseEnter={() => setActive(i)}
 								onClick={() => pick(o)}
-								className={`px-3.5 py-2.5 cursor-pointer border-b border-line-4 last:border-b-0 flex items-start gap-2.5 transition-colors duration-100 ${
-									dark
-										? 'bg-brand text-white'
-										: isActive
-											? 'bg-brand-50 text-body'
-											: 'text-body'
-								}`}>
+								className="lp-option !items-start !py-2">
 								{multiple && (
 									<div className="pt-0.5 flex-shrink-0">
 										<Checkbox
@@ -171,27 +148,22 @@ export default function ModeSelect({
 										/>
 									</div>
 								)}
-								<div className="min-w-0">
+								<div className="min-w-0 flex-1">
 									<div className="flex items-center gap-2 flex-wrap">
-										<span className="text-[13px] font-black">
+										<span className="text-[13px] font-bold">
 											{o.n}. {o.name}
 										</span>
 										{o.existing && (
-											<span
-												className={`text-[9.5px] font-black uppercase tracking-wide rounded-full px-1.5 py-px border ${
-													dark
-														? 'bg-white/20 text-white border-white/30'
-														: 'bg-surface-2 text-muted border-line'
-												}`}>
-												existing
+											<span className="text-[11px] font-bold rounded-full px-1.5 py-px border bg-surface-2 text-muted border-line">
+												Existing
 											</span>
 										)}
 									</div>
-									<div
-										className={`text-[11px] mt-0.5 ${dark ? 'text-white/85' : 'text-muted'}`}>
+									<div className="text-[11.5px] font-normal mt-0.5 text-muted">
 										{o.desc}
 									</div>
 								</div>
+								{on && !multiple && <Check />}
 							</div>
 						);
 					})}

@@ -14,6 +14,8 @@ import { Card, Notice, field } from '../components/settings/primitives';
 import StatusWorkflowCard from '../components/settings/StatusWorkflowCard';
 import SignInActivityCard from '../components/settings/SignInActivityCard';
 import NotificationsCard from '../components/settings/NotificationsCard';
+import Select from '../components/ui/Select';
+import PageToolbar from '../components/ui/PageToolbar';
 
 
 /**
@@ -157,13 +159,8 @@ export default function SettingsPage() {
 	};
 
 	return (
-		<div className="px-4 sm:px-6 lg:px-7 pt-5 lg:pt-6 pb-16 max-w-[1400px]">
-			<h1 className="text-[20px] lg:text-[23px] font-black text-heading tracking-[-.02em] m-0">
-				Settings
-			</h1>
-			<p className="text-[13px] text-muted-2 m-0 mt-1 mb-5">
-				How the app looks, the Zoho connection, and who can sign in.
-			</p>
+		<div className="px-4 sm:px-[22px] pb-16">
+			<PageToolbar title="Settings" />
 
 			<Notice tone="ok">{notice}</Notice>
 			<Notice tone="error">{error}</Notice>
@@ -218,7 +215,7 @@ export default function SettingsPage() {
 								    redirect to Zoho's consent screen. */}
 								<a
 									href="/api/zoho/connect"
-									className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] no-underline hover:no-underline flex items-center transition-colors">
+									className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] no-underline hover:no-underline flex items-center transition-colors">
 									{zoho.connected ? 'Reconnect Zoho' : 'Connect Zoho'}
 								</a>
 								{zoho.connected && zoho.source === 'in-app' && (
@@ -281,19 +278,21 @@ export default function SettingsPage() {
 							<span className="block text-[12px] font-bold text-body-2 mb-1.5">
 								Role
 							</span>
-							<select
-								value={inviteForm.role}
-								onChange={(e) =>
-									setInviteForm((f) => ({ ...f, role: e.target.value }))
-								}
-								className={`${field} w-auto`}>
-								<option value="buyer">Buyer</option>
-								<option value="administrator">Administrator</option>
-							</select>
+							<div className="w-[160px]">
+								<Select
+									ariaLabel="Role"
+									value={inviteForm.role}
+									onChange={(role) => setInviteForm((f) => ({ ...f, role }))}
+									options={[
+										{ value: 'buyer', label: 'Buyer' },
+										{ value: 'administrator', label: 'Administrator' },
+									]}
+								/>
+							</div>
 						</label>
 						<button
 							type="submit"
-							className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer transition-colors">
+							className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer transition-colors">
 							Invite
 						</button>
 					</form>
@@ -317,11 +316,11 @@ export default function SettingsPage() {
 					)}
 
 					<div className="border border-line rounded overflow-hidden">
-						<div className="hidden sm:grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_110px_110px] px-3.5 py-2 bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em]">
-							<div>NAME</div>
-							<div>EMAIL</div>
-							<div>ROLE</div>
-							<div className="text-right">STATUS</div>
+						<div className="hidden sm:grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_110px_110px] px-3.5 py-3 bg-surface-2 border-b border-line text-[13px] leading-4 font-bold text-heading">
+							<div>Name</div>
+							<div>Email</div>
+							<div>Role</div>
+							<div className="text-right">Status</div>
 						</div>
 						{users.map((u) => (
 							<div
@@ -357,7 +356,7 @@ export default function SettingsPage() {
 													? 'You cannot disable your own account.'
 													: undefined
 											}
-											className={`text-[11px] font-black rounded-full px-2 py-px border cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+											className={`inline-flex items-center min-h-[28px] text-[11px] font-black rounded-full px-2.5 border cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
 												u.status === 'active'
 													? 'text-ok bg-ok-bg border-ok-border'
 													: 'text-danger bg-danger-bg border-danger-border'

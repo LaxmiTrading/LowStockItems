@@ -33,11 +33,13 @@ export default function StatusMenu({
 	}, [workflow, currentStatusId, override]);
 
 	return (
-		<div className="min-w-[200px] py-1">
+		<div className="min-w-[220px]">
+			<div className="lp-menuhead">Move to</div>
+			<div className="lp-options max-h-[300px]">
 			{!workflow ? (
-				<div className="px-3.5 py-2.5 text-[12.5px] text-muted-2">Loading…</div>
+				<div className="lp-emptyrow">Loading…</div>
 			) : options.length === 0 ? (
-				<div className="px-3.5 py-2.5 text-[12.5px] text-muted-2 max-w-[240px] leading-relaxed">
+				<div className="lp-emptyrow max-w-[240px] leading-relaxed">
 					{currentStatusId
 						? 'The pipeline allows no move from this stage.'
 						: 'No stage is marked as the default, so there is nowhere to start.'}
@@ -49,15 +51,16 @@ export default function StatusMenu({
 						type="button"
 						disabled={busy}
 						onClick={() => onPick(s.id, override)}
-						className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-[13px] text-body bg-transparent border-none cursor-pointer hover:bg-surface-2 disabled:opacity-50 disabled:cursor-default">
+						className="lp-option">
 						<span className={`w-2 h-2 rounded-full flex-shrink-0 ${toneDot(s.tone)}`} style={toneStyle(s.tone)} />
 						<span className="truncate">{s.name}</span>
 					</button>
 				))
 			)}
+			</div>
 
 			{isAdmin && workflow && (
-				<label className="flex items-center gap-2 px-3.5 pt-2 pb-1.5 mt-1 border-t border-line-4 cursor-pointer select-none text-[11.5px] text-muted-2">
+				<label className="flex items-center gap-2 px-3.5 min-h-[40px] border-t border-line bg-surface-2 cursor-pointer select-none text-[12.5px] text-muted hover:text-body">
 					<input
 						type="checkbox"
 						checked={override}

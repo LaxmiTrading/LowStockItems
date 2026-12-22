@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { reachableFrom, statusById } from '../../lib/poFollowups';
 import { toneDot, toneStyle } from '../../lib/tones';
 import { anchoredStyle, useAnchoredPosition } from '../../lib/useAnchoredPosition';
+import { Check, Chevron } from '../ui/Floating';
 
 /**
  * Pick the stage a call moves an order to, or leave it where it is.
@@ -30,6 +31,7 @@ export default function StatusSelect({
 	const triggerRef = useRef(null);
 	const popRef = useRef(null);
 	const listRef = useRef(null);
+	const panelId = useId();
 
 	const reachable = useMemo(
 		() => reachableFrom(workflow, currentStatusId),
@@ -122,27 +124,14 @@ export default function StatusSelect({
 			role="option"
 			aria-selected={selectedRow}
 			onClick={() => pick(id)}
-			className={`w-full flex items-center gap-2.5 px-3 h-9 text-left text-[13px] bg-transparent border-none cursor-pointer outline-none hover:bg-surface-2 focus-visible:bg-surface-2 ${
-				selectedRow ? 'text-heading font-bold' : 'text-body'
-			}`}>
+			className="lp-option">
 			{children}
 			{forced && (
-				<span className="ml-auto text-[10.5px] font-bold text-warn-2 bg-warn-bg border border-warn-border rounded-full px-1.5 py-px flex-shrink-0">
-					override
+				<span className="ml-auto text-[11px] font-bold text-warn-2 bg-warn-bg border border-warn-border rounded-full px-1.5 py-px flex-shrink-0">
+					Override
 				</span>
 			)}
-			<svg
-				width="13"
-				height="13"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth="2.6"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				className={`flex-shrink-0 text-brand ${forced ? '' : 'ml-auto'} ${selectedRow ? '' : 'invisible'}`}>
-				<path d="M20 6 9 17l-5-5" />
-			</svg>
+			{selectedRow && <Check />}
 		</button>
 	);
 
@@ -157,45 +146,34 @@ export default function StatusSelect({
 				onClick={() => setOpen((v) => !v)}
 				aria-haspopup="listbox"
 				aria-expanded={open}
-				className={`w-full h-[38px] border rounded px-3 text-[13.5px] bg-surface outline-none flex items-center gap-2.5 text-left cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-default ${
-					open ? 'border-brand' : 'border-line-2 focus:border-brand'
-				}`}>
+				aria-controls={open ? panelId : undefined}
+				className="lp-trigger">
 				{selected ? (
 					<>
 						<span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${toneDot(selected.tone)}`} style={toneStyle(selected.tone)} />
-						<span className="truncate text-body font-bold">{selected.name}</span>
+						<span className="lp-label">{selected.name}</span>
 						{!isReachable(selected.id) && (
-							<span className="text-[10.5px] font-bold text-warn-2 bg-warn-bg border border-warn-border rounded-full px-1.5 py-px flex-shrink-0">
-								override
+							<span className="text-[11px] font-bold text-warn-2 bg-warn-bg border border-warn-border rounded-full px-1.5 py-px flex-shrink-0">
+								Override
 							</span>
 						)}
 					</>
 				) : (
-					<span className="truncate text-muted-2">Leave unchanged</span>
+					<span className="lp-label lp-placeholder">Leave unchanged</span>
 				)}
-				<svg
-					width="12"
-					height="12"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="2.4"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					className={`ml-auto flex-shrink-0 text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
-					<path d="M6 9l6 6 6-6" />
-				</svg>
+				<Chevron />
 			</button>
 
 			{open &&
 				createPortal(
 					<div
 						ref={popRef}
+						id={panelId}
 						// Above the dialog (z-100). Hidden for the one frame before it is
 						// measured, so it never flashes at the wrong place.
 						style={anchoredStyle(place)}
-						className="z-[110] flex flex-col bg-surface border border-line-2 rounded shadow-pop overflow-hidden animate-fade-in">
-						<div ref={listRef} role="listbox" aria-label="Status" className="py-1 min-h-0 overflow-y-auto">
+						className="lp-pop lp-flush z-[120] animate-fade-in">
+						<div ref={listRef} role="listbox" aria-label="Status" className="lp-options">
 							{row(
 								'',
 								<>
@@ -205,7 +183,7 @@ export default function StatusSelect({
 								{ selectedRow: !value },
 							)}
 
-							{options.length > 0 && <div className="my-1 border-t border-line-4" />}
+							{options.length > 0 && <div className="my-1 border-t border-line" />}
 
 							{options.map((s) =>
 								row(
@@ -219,7 +197,7 @@ export default function StatusSelect({
 							)}
 
 							{options.length === 0 && (
-								<div className="px-3 py-2 text-[12px] text-muted-2 leading-relaxed">
+								<div className="lp-emptyrow leading-relaxed">
 									{currentStatusId
 										? 'The pipeline allows no move from this stage.'
 										: 'No stage is marked as the default, so there is nowhere to start.'}
@@ -228,7 +206,7 @@ export default function StatusSelect({
 						</div>
 
 						{isAdmin && (
-							<label className="flex-shrink-0 flex items-center gap-2 px-3 h-9 border-t border-line-2 bg-surface-2 cursor-pointer select-none text-[12px] text-muted-2 hover:text-body-2">
+							<label className="flex-shrink-0 flex items-center gap-2 px-3.5 min-h-[40px] border-t border-line bg-surface-2 cursor-pointer select-none text-[12.5px] text-muted hover:text-body">
 								<input
 									type="checkbox"
 									checked={override}

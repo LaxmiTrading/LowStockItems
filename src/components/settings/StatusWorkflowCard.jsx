@@ -222,8 +222,8 @@ export default function StatusWorkflowCard({ isAdmin }) {
 					<table className="border-collapse text-[12px] min-w-full">
 						<thead>
 							<tr>
-								<th className="sticky left-0 bg-surface-2 border-b border-r border-line px-3 py-2 text-left text-[10.5px] font-black text-muted tracking-[.06em]">
-									FROM &#8594; TO
+								<th className="sticky left-0 bg-surface-2 border-b border-r border-line px-3 py-2 text-left text-[13px] leading-4 font-bold text-heading">
+									From &#8594; to
 								</th>
 								{live.map((to) => (
 									<th
@@ -276,7 +276,7 @@ export default function StatusWorkflowCard({ isAdmin }) {
 					<button
 						onClick={saveFlow}
 						disabled={busy || !dirty}
-						className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 disabled:cursor-default transition-all duration-200 ease-smooth">
+						className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 disabled:cursor-default transition-all duration-200 ease-smooth">
 						{busy ? 'Saving…' : 'Save allowed moves'}
 					</button>
 					{dirty && (

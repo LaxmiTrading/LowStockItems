@@ -374,7 +374,7 @@ export default function NewPOPage() {
 	);
 
 	return (
-		<div className="fixed top-[52px] left-[var(--nav-w)] right-0 bottom-0 z-[70] bg-surface flex flex-col">
+		<div className="fixed top-[var(--topbar-h)] left-[var(--nav-w)] right-0 bottom-0 z-[70] bg-surface flex flex-col">
 			{/* Header — title left, close right, thin rule beneath. */}
 			<div className="h-14 sm:h-16 flex-shrink-0 bg-surface border-b border-line flex items-center justify-between gap-2 px-3 sm:px-6">
 				<div className="flex items-center gap-3 min-w-0">
@@ -572,7 +572,7 @@ export default function NewPOPage() {
 				<button
 					onClick={handleCreate}
 					disabled={!canCreate}
-					className="h-10 sm:h-[34px] flex-1 sm:flex-none px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 ease-smooth">
+					className="h-10 sm:h-[34px] flex-1 sm:flex-none px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 ease-smooth">
 					{creating && (
 						<span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
 					)}

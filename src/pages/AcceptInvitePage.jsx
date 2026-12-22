@@ -105,7 +105,7 @@ export default function AcceptInvitePage() {
 				<button
 					type="submit"
 					disabled={busy || token === ''}
-					className="w-full h-10 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-black text-[13.5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+					className="w-full h-10 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-black text-[13.5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
 					{busy ? 'Saving…' : 'Set password and sign in'}
 				</button>
 			</form>

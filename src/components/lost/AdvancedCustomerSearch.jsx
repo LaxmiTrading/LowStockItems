@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import Select from '../ui/Select';
 
 const FIELDS = [
 	{ id: 'contact_name', label: 'Display Name' },
@@ -87,16 +88,14 @@ export default function AdvancedCustomerSearch({
 
 				{/* Search bar */}
 				<div className="flex items-center gap-2.5 px-5 py-4 border-b border-line flex-wrap">
-					<select
-						value={field}
-						onChange={(e) => setField(e.target.value)}
-						className="h-[38px] border border-line-2 rounded pl-2.5 text-[13.5px] bg-surface text-body outline-none cursor-pointer focus:border-muted-3">
-						{FIELDS.map((f) => (
-							<option key={f.id} value={f.id}>
-								{f.label}
-							</option>
-						))}
-					</select>
+					<div className="w-[170px] flex-shrink-0">
+						<Select
+							ariaLabel="Search by"
+							value={field}
+							onChange={setField}
+							options={FIELDS.map((f) => ({ value: f.id, label: f.label }))}
+						/>
+					</div>
 
 					<input
 						value={term}
@@ -109,7 +108,7 @@ export default function AdvancedCustomerSearch({
 
 					<button
 						onClick={runSearch}
-						className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer transition-all duration-200 ease-smooth">
+						className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer transition-all duration-200 ease-smooth">
 						Search
 					</button>
 				</div>

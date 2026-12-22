@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import Field from '../Field';
 import StatusSelect from './StatusSelect';
+import DatePicker from '../DatePicker';
+import DateTimeField from '../ui/DateTimeField';
+import Select from '../ui/Select';
 import { StatusPill } from './FollowUpTimeline';
 import {
 	CALL_OUTCOMES,
@@ -11,9 +14,6 @@ import {
 	toInstant,
 	toLocalInput,
 } from '../../lib/poFollowups';
-
-const field =
-	'w-full h-[38px] border border-line-2 rounded px-3 text-[13.5px] bg-surface text-body outline-none focus:border-brand transition-colors';
 
 const area =
 	'w-full border border-line-2 rounded px-3 py-2 text-[13.5px] bg-surface text-body outline-none focus:border-brand transition-colors resize-y min-h-[76px]';
@@ -128,27 +128,22 @@ export default function FollowUpResponseForm({
 	return (
 		<form onSubmit={submit} className="flex flex-col gap-[18px]">
 			<Field label="Call response" required error={errors.outcome}>
-				<select
+				<Select
+					ariaLabel="Call response"
+					placeholder="Select what they said…"
 					value={form.outcome}
-					onChange={(e) =>
+					options={CALL_OUTCOMES}
+					invalid={!!errors.outcome}
+					onChange={(outcome) =>
 						set({
-							outcome: e.target.value,
+							outcome,
 							// Switching away from a promise clears the date, so the
 							// field cannot reappear later holding a stale one.
 							promisedDispatchDate:
-								e.target.value === 'dispatch_promised'
-									? form.promisedDispatchDate
-									: '',
+								outcome === 'dispatch_promised' ? form.promisedDispatchDate : '',
 						})
 					}
-					className={`${field} cursor-pointer`}>
-					<option value="">Select what they said…</option>
-					{CALL_OUTCOMES.map((o) => (
-						<option key={o.value} value={o.value}>
-							{o.label}
-						</option>
-					))}
-				</select>
+				/>
 			</Field>
 
 			{showPromise && (
@@ -158,12 +153,14 @@ export default function FollowUpResponseForm({
 						required
 						error={errors.promisedDispatchDate}
 						hint="The new date they gave.">
-						<input
-							type="date"
-							value={form.promisedDispatchDate}
-							onChange={(e) => set({ promisedDispatchDate: e.target.value })}
-							className={field}
-						/>
+						<div className="max-w-[220px]">
+							<DatePicker
+								ariaLabel="Dispatch promised"
+								value={form.promisedDispatchDate}
+								onChange={(promisedDispatchDate) => set({ promisedDispatchDate })}
+								invalid={!!errors.promisedDispatchDate}
+							/>
+						</div>
 					</Field>
 				</div>
 			)}
@@ -245,12 +242,12 @@ export default function FollowUpResponseForm({
 						required
 						error={errors.nextFollowupLocal}
 						hint="You will be reminded at this time.">
-						<input
-							type="datetime-local"
+						<DateTimeField
+							label="Next follow-up"
 							min={minNext}
 							value={form.nextFollowupLocal}
-							onChange={(e) => set({ nextFollowupLocal: e.target.value })}
-							className={field}
+							onChange={(nextFollowupLocal) => set({ nextFollowupLocal })}
+							invalid={!!errors.nextFollowupLocal}
 						/>
 					</Field>
 				</div>
@@ -260,7 +257,7 @@ export default function FollowUpResponseForm({
 				<button
 					type="submit"
 					disabled={busy}
-					className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-60 disabled:cursor-default transition-all duration-200 ease-smooth">
+					className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-60 disabled:cursor-default transition-all duration-200 ease-smooth">
 					{busy ? 'Saving…' : 'Save response'}
 				</button>
 				<button

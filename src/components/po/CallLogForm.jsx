@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Field from '../Field';
 import Toggle from './Toggle';
 import StatusSelect from './StatusSelect';
+import DatePicker from '../DatePicker';
+import DateTimeField from '../ui/DateTimeField';
 import { StatusPill } from './FollowUpTimeline';
 import {
 	CALL_DIRECTIONS,
@@ -11,9 +13,6 @@ import {
 	toInstant,
 	toLocalInput,
 } from '../../lib/poFollowups';
-
-const field =
-	'w-full h-[38px] border border-line-2 rounded px-3 text-[13.5px] bg-surface text-body outline-none focus:border-brand transition-colors';
 
 const area =
 	'w-full border border-line-2 rounded px-3 py-2 text-[13.5px] bg-surface text-body outline-none focus:border-brand transition-colors resize-y min-h-[76px]';
@@ -148,11 +147,11 @@ export default function CallLogForm({
 	return (
 		<form onSubmit={submit} className="flex flex-col gap-[18px]">
 			<Field label="Call date and time" required error={errors.occurredLocal}>
-				<input
-					type="datetime-local"
+				<DateTimeField
+					label="Call date and time"
 					value={form.occurredLocal}
-					onChange={(e) => set({ occurredLocal: e.target.value })}
-					className={field}
+					onChange={(occurredLocal) => set({ occurredLocal })}
+					invalid={!!errors.occurredLocal}
 				/>
 			</Field>
 
@@ -207,12 +206,14 @@ export default function CallLogForm({
 				hint="The date the vendor gave. Leave empty if they would not commit to one.">
 				{/* No `min`. A vendor who promised last Tuesday and missed it is
 				    exactly the one this form is being filled in about. */}
-				<input
-					type="date"
-					value={form.promisedDispatchDate}
-					onChange={(e) => set({ promisedDispatchDate: e.target.value })}
-					className={field}
-				/>
+				<div className="max-w-[220px]">
+					<DatePicker
+						ariaLabel="Dispatch promised"
+						value={form.promisedDispatchDate}
+						onChange={(promisedDispatchDate) => set({ promisedDispatchDate })}
+						invalid={!!errors.promisedDispatchDate}
+					/>
+				</div>
 			</Field>
 
 			<Field label="Notes" align="start">
@@ -254,12 +255,12 @@ export default function CallLogForm({
 						required
 						error={errors.nextFollowupLocal}
 						hint="You will be reminded at this time, whichever stage the order is in.">
-						<input
-							type="datetime-local"
+						<DateTimeField
+							label="Next follow-up"
 							min={minNext}
 							value={form.nextFollowupLocal}
-							onChange={(e) => set({ nextFollowupLocal: e.target.value })}
-							className={field}
+							onChange={(nextFollowupLocal) => set({ nextFollowupLocal })}
+							invalid={!!errors.nextFollowupLocal}
 						/>
 					</Field>
 				</div>
@@ -269,7 +270,7 @@ export default function CallLogForm({
 				<button
 					type="submit"
 					disabled={busy}
-					className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-60 disabled:cursor-default transition-all duration-200 ease-smooth">
+					className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-60 disabled:cursor-default transition-all duration-200 ease-smooth">
 					{busy ? 'Saving…' : initial ? 'Save changes' : 'Log this call'}
 				</button>
 				<button

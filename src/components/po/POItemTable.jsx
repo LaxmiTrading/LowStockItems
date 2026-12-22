@@ -76,25 +76,25 @@ export default function POItemTable({
 
 			{/* Header */}
 			<div
-				className="hidden lg:grid bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em]"
+				className="hidden lg:grid bg-surface-2 border-b border-line text-[13px] leading-4 font-bold text-heading"
 				style={{ gridTemplateColumns: cols }}>
-				<div className="px-3.5 py-2.5 border-r border-line min-w-0">ITEM DETAILS</div>
+				<div className="px-3.5 py-2.5 border-r border-line min-w-0">Item details</div>
 				<div className="px-3.5 py-2.5 border-r border-line text-right min-w-0">
-					STOCK ON HAND
+					Stock on hand
 				</div>
 				<div className="px-3.5 py-2.5 border-r border-line text-right min-w-0">
-					MAX CAPACITY
+					Max capacity
 				</div>
 				<div
 					className={`px-3.5 py-2.5 text-right min-w-0 ${showRate ? 'border-r border-line' : ''}`}>
-					QUANTITY
+					Quantity
 				</div>
 				{showRate && (
 					<>
 						<div className="px-3.5 py-2.5 border-r border-line text-right min-w-0">
-							RATE
+							Rate
 						</div>
-						<div className="px-3.5 py-2.5 text-right min-w-0">AMOUNT</div>
+						<div className="px-3.5 py-2.5 text-right min-w-0">Amount</div>
 					</>
 				)}
 			</div>

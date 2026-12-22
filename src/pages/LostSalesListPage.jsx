@@ -6,6 +6,7 @@ import Pagination from '../components/Pagination';
 import ConfirmDialog from '../components/ConfirmDialog';
 import MetricCard from '../components/MetricCard';
 import { useIsDesktop } from '../lib/useMediaQuery';
+import PageToolbar from '../components/ui/PageToolbar';
 
 const COLS = '120px minmax(0,1.4fr) minmax(0,2.6fr) 110px 80px';
 
@@ -176,28 +177,17 @@ export default function LostSalesListPage() {
 	};
 
 	return (
-		<div className="px-4 sm:px-6 lg:px-7 pt-5 lg:pt-6 pb-[70px] max-w-[1400px]">
-			{/* Title row */}
-			<div className="flex items-end gap-3 mb-5 flex-wrap">
-				<div className="min-w-0">
-					<h1 className="text-[20px] lg:text-[23px] font-black text-heading tracking-[-.02em] m-0">
-						Lost sales
-					</h1>
-					<p className="text-[13px] text-muted-2 m-0 mt-1">
-						Demand Zoho never saw. This log is what teaches the reorder engine
-						about stockouts.
-					</p>
-				</div>
-				<div className="flex-1" />
+		<div className="px-4 sm:px-[22px] pb-[70px]">
+			<PageToolbar title="Lost sales">
 				<button
 					onClick={() => navigate('/lost-sales/new')}
-					className="h-10 sm:h-9 w-full sm:w-auto px-[15px] rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer flex items-center justify-center gap-1.5 transition-all duration-200 ease-smooth">
+					className="h-10 sm:h-9 w-full sm:w-auto px-[15px] rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer flex items-center justify-center gap-1.5 transition-all duration-200 ease-smooth">
 					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6">
 						<path d="M12 5v14M5 12h14" strokeLinecap="round" />
 					</svg>
 					Record lost sale
 				</button>
-			</div>
+			</PageToolbar>
 
 			{/* Metric cards — the same three figures the toolbar used to spell out
 			    in a sentence, given the weight the low-stock list gives its own.
@@ -309,13 +299,13 @@ export default function LostSalesListPage() {
 			{/* Table */}
 			<div className="bg-surface border border-line rounded overflow-hidden">
 				<div
-					className="hidden lg:grid px-[18px] py-3 bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em] items-center"
+					className="hidden lg:grid px-[18px] py-[15px] bg-surface-2 border-b border-line text-[13px] leading-4 font-bold text-heading items-center"
 					style={{ gridTemplateColumns: COLS }}>
-					<div>DATE</div>
-					<div>CUSTOMER</div>
-					<div>ITEMS</div>
-					<div className="text-right pr-2.5">QTY WANTED</div>
-					<div className="text-right">ACTIONS</div>
+					<div>Date</div>
+					<div>Customer</div>
+					<div>Items</div>
+					<div className="text-right pr-2.5">Qty wanted</div>
+					<div className="text-right">Actions</div>
 				</div>
 
 				{loading && !isDesktop ? (
@@ -372,7 +362,7 @@ export default function LostSalesListPage() {
 							}
 							className={`mt-4 h-9 px-4 rounded font-bold text-[13px] cursor-pointer ${
 								records.length === 0
-									? 'border border-brand bg-brand hover:bg-brand-600 text-white'
+									? 'border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white'
 									: 'border border-line-2 bg-surface text-body-2 hover:border-brand-300 hover:text-brand-600'
 							}`}>
 							{records.length === 0 ? 'Record the first one' : 'Clear search'}

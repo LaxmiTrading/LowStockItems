@@ -97,11 +97,11 @@ export default function SignInActivityCard({ onError }) {
 						className={`border border-line rounded overflow-hidden transition-opacity ${
 							loading ? 'opacity-60' : ''
 						}`}>
-						<div className="hidden sm:grid grid-cols-[130px_minmax(0,1.6fr)_minmax(0,1.4fr)_130px] px-3.5 py-2 bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em]">
-							<div>WHEN</div>
-							<div>EMAIL TRIED</div>
-							<div>FROM</div>
-							<div className="text-right">OUTCOME</div>
+						<div className="hidden sm:grid grid-cols-[130px_minmax(0,1.6fr)_minmax(0,1.4fr)_130px] px-3.5 py-3 bg-surface-2 border-b border-line text-[13px] leading-4 font-bold text-heading">
+							<div>When</div>
+							<div>Email tried</div>
+							<div>From</div>
+							<div className="text-right">Outcome</div>
 						</div>
 						{rows.map((r, i) => {
 							const [label, tone] =

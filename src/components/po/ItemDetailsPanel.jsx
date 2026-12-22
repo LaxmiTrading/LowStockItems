@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Floating, { Check, Chevron, moveFocus } from '../ui/Floating';
 import { createPortal } from 'react-dom';
 import {
 	getItemById,
@@ -137,6 +138,8 @@ export default function ItemDetailsPanel({ itemId, itemName, vendorId, onClose }
 
 	useEffect(() => {
 		const onDown = (e) => {
+			// Floating panels are portalled out of this subtree.
+			if (e.target.closest?.('.lp-pop')) return;
 			if (typeRef.current && !typeRef.current.contains(e.target)) setTypeOpen(false);
 			if (statusRef.current && !statusRef.current.contains(e.target)) {
 				setStatusOpen(false);
@@ -329,14 +332,23 @@ export default function ItemDetailsPanel({ itemId, itemName, vendorId, onClose }
 								<div ref={typeRef} className="relative">
 									<button
 										onClick={() => setTypeOpen((v) => !v)}
-										className="flex items-center gap-1.5 text-[15px] font-bold text-heading bg-transparent border-none cursor-pointer p-0">
+										aria-haspopup="listbox"
+										aria-expanded={typeOpen}
+										aria-controls={typeOpen ? 'tx-type-panel' : undefined}
+										className="flex items-center gap-2 h-8 -ml-2 px-2 rounded-lg text-[15px] font-bold text-heading bg-transparent border-none cursor-pointer hover:bg-surface-2 aria-expanded:bg-surface-2">
 										{cfg.label}
-										<svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-											<path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-										</svg>
+										<Chevron />
 									</button>
 									{typeOpen && (
-										<div className="absolute top-7 left-0 z-20 min-w-[190px] animate-slide-down bg-surface border border-line-2 rounded shadow-pop overflow-hidden">
+										<Floating
+											id="tx-type-panel"
+											open
+											anchorRef={typeRef}
+											onClose={() => setTypeOpen(false)}
+											minWidth={200}
+											role="listbox"
+											onKeyDown={(e) => moveFocus(e, e.currentTarget)}
+											className="gap-0.5 !p-1.5">
 											{TYPE_KEYS.map((k) => (
 												<button
 													key={k}
@@ -346,32 +358,40 @@ export default function ItemDetailsPanel({ itemId, itemName, vendorId, onClose }
 														setPage(1);
 														setTypeOpen(false);
 													}}
-													className={`w-full text-left px-3 py-2 text-[13px] cursor-pointer border-none ${
-														k === type
-															? 'bg-brand text-white font-black'
-															: 'bg-surface text-body hover:bg-surface-2'
-													}`}>
+													role="option"
+													aria-selected={k === type}
+													className="lp-option">
 													{TRANSACTION_TYPES[k].label}
+													{k === type && <Check />}
 												</button>
 											))}
-										</div>
+										</Floating>
 									)}
 								</div>
 
 								<div ref={statusRef} className="relative">
 									<button
 										onClick={() => setStatusOpen((v) => !v)}
-										className="flex items-center gap-1.5 text-[12.5px] text-body-3 bg-transparent border-none cursor-pointer p-0">
+										aria-haspopup="listbox"
+										aria-expanded={statusOpen}
+										aria-controls={statusOpen ? 'tx-status-panel' : undefined}
+										className="lp-trigger lp-sm !w-auto !text-body-3">
 										Status:{' '}
 										<span className="font-bold">
 											{cfg.statuses.find(([v]) => v === status)?.[1] || 'All'}
 										</span>
-										<svg width="11" height="11" viewBox="0 0 12 12" fill="none">
-											<path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-										</svg>
+										<Chevron />
 									</button>
 									{statusOpen && (
-										<div className="absolute top-6 right-0 z-20 min-w-[160px] animate-slide-down bg-surface border border-line-2 rounded shadow-pop overflow-hidden">
+										<Floating
+											id="tx-status-panel"
+											open
+											anchorRef={statusRef}
+											onClose={() => setStatusOpen(false)}
+											minWidth={180}
+											role="listbox"
+											onKeyDown={(e) => moveFocus(e, e.currentTarget)}
+											className="gap-0.5 !p-1.5">
 											{cfg.statuses.map(([value, label]) => (
 												<button
 													key={value || 'all'}
@@ -380,15 +400,14 @@ export default function ItemDetailsPanel({ itemId, itemName, vendorId, onClose }
 														setPage(1);
 														setStatusOpen(false);
 													}}
-													className={`w-full text-left px-3 py-2 text-[13px] cursor-pointer border-none ${
-														value === status
-															? 'bg-brand text-white font-black'
-															: 'bg-surface text-body hover:bg-surface-2'
-													}`}>
+													role="option"
+													aria-selected={value === status}
+													className="lp-option">
 													{label}
+													{value === status && <Check />}
 												</button>
 											))}
-										</div>
+										</Floating>
 									)}
 								</div>
 							</div>

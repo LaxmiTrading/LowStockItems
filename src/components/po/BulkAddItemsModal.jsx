@@ -284,7 +284,7 @@ export default function BulkAddItemsModal({
 					<button
 						onClick={handleAdd}
 						disabled={pickedList.length === 0}
-						className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 ease-smooth">
+						className="h-[38px] px-5 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 ease-smooth">
 						Add Items
 					</button>
 					<button

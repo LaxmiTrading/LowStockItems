@@ -93,7 +93,7 @@ export default function MetricCard({
 			<div className="flex items-center gap-3">
 				{icon && (
 					<span
-						className={`hidden sm:flex w-9 h-9 rounded border items-center justify-center flex-shrink-0 ${t.chip}`}>
+						className={`hidden xl:flex w-9 h-9 rounded border items-center justify-center flex-shrink-0 ${t.chip}`}>
 						<svg
 							width="17"
 							height="17"
@@ -109,11 +109,13 @@ export default function MetricCard({
 				)}
 
 				<div className="min-w-0">
+					{/* The icon only appears from xl: on a three-across row narrower than
+					    that, its 48px is what a lakh-scale rupee figure needs to fit. */}
 					<div className="text-[11px] sm:text-[11.5px] font-bold text-muted tracking-[.04em] sm:tracking-[.05em] uppercase leading-tight">
 						{label}
 					</div>
 					<div
-						className={`num text-[22px] sm:text-[27px] leading-[1.15] font-black tracking-[-.02em] mt-0.5 ${t.value}`}>
+						className={`num text-[22px] xl:text-[26px] leading-[1.15] font-black tracking-[-.02em] mt-0.5 [overflow-wrap:anywhere] ${t.value}`}>
 						{shown}
 					</div>
 				</div>

@@ -56,9 +56,10 @@ export default function ItemPicker({ items, loading, error, onPick }) {
 			const el = inputRef.current;
 			if (!el) return;
 			const r = el.getBoundingClientRect();
-			const width = 360;
+			// LunaPOS's item lookup: 480px, kept 8px inside the viewport.
+			const width = Math.min(480, window.innerWidth - 16);
 			const below = window.innerHeight - r.bottom;
-			const up = below < 300 && r.top > below;
+			const up = below < 370 && r.top > below;
 			setPos({
 				left: Math.min(Math.max(8, r.left), window.innerWidth - width - 8),
 				top: up ? undefined : r.bottom + 4,
@@ -144,7 +145,7 @@ export default function ItemPicker({ items, loading, error, onPick }) {
 						? 'Loading items…'
 						: 'Type or click to select an item.'
 				}
-				className="w-full h-[34px] border border-line-2 rounded px-2.5 text-[13.5px] outline-none text-body bg-surface transition-colors hover:border-muted-4 focus:border-muted-3"
+				className="w-full h-9 border border-line-2 rounded-lg px-2.5 text-[13px] outline-none text-body bg-surface transition-colors hover:bg-surface-2 focus:bg-surface focus:border-brand focus:shadow-[var(--ring)] placeholder:text-muted"
 			/>
 
 			{open && pos && (
@@ -156,24 +157,18 @@ export default function ItemPicker({ items, loading, error, onPick }) {
 						bottom: pos.bottom,
 						width: pos.width,
 					}}
-					className="z-50 animate-slide-down bg-surface border border-line-2 rounded shadow-pop overflow-hidden">
+					className="lp-pop z-50 animate-fade-in !overflow-hidden">
 					<div
 						id={listId}
 						ref={listRef}
-						className="max-h-[250px] overflow-auto"
+						className="max-h-[346px] overflow-auto grid gap-0.5"
 						role="listbox">
 						{error ? (
-							<div className="px-[13px] py-4 text-center text-danger text-[12.5px]">
-								{error}
-							</div>
+							<div className="lp-emptyrow !text-danger">{error}</div>
 						) : loading && items.length === 0 ? (
-							<div className="px-[13px] py-4 text-center text-muted-2 text-[12.5px]">
-								Loading items…
-							</div>
+							<div className="lp-emptyrow">Loading items…</div>
 						) : results.length === 0 ? (
-							<div className="px-[13px] py-4 text-center text-muted-2 text-[12.5px]">
-								No matching items
-							</div>
+							<div className="lp-emptyrow">No matches found</div>
 						) : (
 							results.map((it, i) => {
 								const stock = Number(
@@ -186,42 +181,25 @@ export default function ItemPicker({ items, loading, error, onPick }) {
 										data-idx={i}
 										role="option"
 										aria-selected={isActive}
+										data-active={isActive}
 										onMouseEnter={() => setActive(i)}
 										onClick={() => choose(it)}
-										className={`flex justify-between px-[13px] py-[9px] cursor-pointer border-b border-line-4 transition-colors duration-100 ${
-											isActive
-												? 'bg-brand'
-												: 'hover:bg-brand-50'
-										}`}>
+										className="lp-searchrow justify-between">
 										<div className="min-w-0">
-											<div
-												className={`text-[13.5px] font-bold truncate ${
-													isActive ? 'text-white' : 'text-heading'
-												}`}>
+											<div className="text-[13px] font-bold text-heading truncate">
 												{it.name}
 											</div>
-											<div
-												className={`text-[11px] mt-0.5 truncate ${
-													isActive ? 'text-white/80' : 'text-muted-2'
-												}`}>
-												SKU: {it.sku || '—'} Rate:{' '}
-												{money(it.purchase_rate ?? it.rate)}
+											<div className="lp-moreline">
+												<span>SKU · {it.sku || '—'}</span>
+												<span aria-hidden="true">|</span>
+												<span className="num">Rate · {money(it.purchase_rate ?? it.rate)}</span>
 											</div>
 										</div>
 										<div className="text-right whitespace-nowrap pl-3.5">
+											<div className="text-[12px] text-muted">Stock on hand</div>
 											<div
-												className={`text-[11px] ${
-													isActive ? 'text-white/80' : 'text-muted-2'
-												}`}>
-												Stock on Hand
-											</div>
-											<div
-												className={`num text-[12.5px] font-bold mt-0.5 ${
-													isActive
-														? 'text-white'
-														: stock > 0
-															? 'text-ok'
-															: 'text-danger'
+												className={`num text-[13px] font-bold mt-1 ${
+													stock > 0 ? 'text-ok' : 'text-danger'
 												}`}>
 												{stock.toFixed(2)} {it.unit || 'box'}
 											</div>

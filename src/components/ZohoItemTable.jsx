@@ -17,6 +17,7 @@ import MetricCard from './MetricCard';
 import Checkbox from './Checkbox';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import './ItemRow.css';
+import PageToolbar from './ui/PageToolbar';
 
 const GROUP_BY_OPTIONS = {
 	VENDOR: 'vendor',
@@ -77,6 +78,10 @@ export default function ZohoItemsTable() {
 	const load = useSyncExternalStore(subscribeToLoad, getLoadState);
 	const items = load.items;
 	const loading = load.phase === 'loading';
+	// Nothing has been asked of Zoho yet (or the last attempt failed). The load
+	// is started only from the button, never on mount: this is the landing page,
+	// and a load is hundreds of billed function calls nobody may have wanted.
+	const idle = load.phase === 'idle' || load.phase === 'error';
 	const loadedCount = load.loaded;
 	const totalCount = load.total;
 
@@ -234,11 +239,6 @@ export default function ZohoItemsTable() {
 		navigate(location.pathname, { replace: true, state: null });
 	}, [location.state, location.pathname, navigate]);
 
-	// Kick the shared load off; it no-ops when one is already running or done.
-	useEffect(() => {
-		startLoad();
-	}, []);
-
 	const groupMetricLabel =
 		groupBy === 'brand'
 			? 'Brands'
@@ -322,29 +322,18 @@ export default function ZohoItemsTable() {
 	);
 
 	return (
-		<div className="px-4 sm:px-6 lg:px-7 pt-5 lg:pt-6 pb-[110px] max-w-[1600px]">
-			{/* Title row */}
-			<div className="flex items-end gap-3 mb-5 flex-wrap">
-				<div className="min-w-0">
-					<h1 className="text-[20px] lg:text-[23px] font-black text-heading tracking-[-.02em] m-0">
-						Low stock items
-					</h1>
-					<p className="text-[13px] text-muted-2 m-0 mt-1">
-						Everything at or below its reorder point, grouped by{' '}
-						{groupBy === 'vendor' ? 'vendor' : groupBy}.
-					</p>
-				</div>
-				<div className="hidden sm:block flex-1" />
+		<div className="px-4 sm:px-[22px] pb-[110px]">
+			<PageToolbar title="Low stock items">
 
 				<button
 					onClick={() => openNewPO(false)}
-					className="h-10 sm:h-9 w-full sm:w-auto px-[15px] rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer flex items-center justify-center gap-1.5 transition-all duration-200 ease-smooth">
+					className="h-10 sm:h-9 w-full sm:w-auto px-[15px] rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer flex items-center justify-center gap-1.5 transition-all duration-200 ease-smooth">
 					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6">
 						<path d="M12 5v14M5 12h14" strokeLinecap="round" />
 					</svg>
 					New purchase order
 				</button>
-			</div>
+			</PageToolbar>
 
 			{/* Metric cards */}
 			<div className="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-4 mb-4 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
@@ -465,7 +454,7 @@ export default function ZohoItemsTable() {
 			    They are two containers because sticky pins a whole element: one
 			    control cannot stay put while its neighbours in the same row
 			    scroll away. */}
-			<div className="sticky top-[52px] z-20 -mx-4 sm:-mx-6 lg:-mx-7 px-4 sm:px-6 lg:px-7 pt-1 pb-2.5 lg:pb-3 bg-app">
+			<div className="sticky top-[var(--topbar-h)] z-20 -mx-4 sm:-mx-[22px] px-4 sm:px-[22px] pt-1 pb-2.5 lg:pb-3 bg-app">
 				<div className="flex items-center gap-2.5">
 					<div className="group flex items-center gap-2 border border-line-2 rounded bg-surface px-[11px] h-10 lg:h-9 flex-1 lg:flex-none lg:w-72 transition-colors focus-within:border-muted-3">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted-3 transition-colors group-focus-within:text-brand">
@@ -522,7 +511,7 @@ export default function ZohoItemsTable() {
 			{/* Table */}
 			<div className="bg-surface border border-line rounded overflow-hidden">
 				<div
-					className="hidden lg:grid px-[18px] py-3 bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em] items-center"
+					className="hidden lg:grid px-[14px] h-[46px] bg-surface-2 border-b border-line-2 text-[14px] leading-[18px] font-bold text-heading items-center"
 					style={{ gridTemplateColumns: LOW_TABLE_COLS }}>
 					<div>
 						<Checkbox
@@ -533,14 +522,14 @@ export default function ZohoItemsTable() {
 							label="Select all items"
 						/>
 					</div>
-					<div>NAME</div>
+					<div>Name</div>
 					<div>SKU</div>
-					<div className="text-right pr-2.5">RATE</div>
-					<div className="text-right pr-2.5">STOCK ON HAND</div>
-					<div className="text-right pr-2.5">REORDER LEVEL</div>
-					<div className="text-right pr-2.5">MAX CAPACITY</div>
-					<div>UNIT</div>
-					<div className="text-right pr-2.5">SIMPLE QTY</div>
+					<div className="text-right pr-2.5">Rate</div>
+					<div className="text-right pr-2.5 truncate">Stock on hand</div>
+					<div className="text-right pr-2.5 truncate">Reorder level</div>
+					<div className="text-right pr-2.5 truncate">Max capacity</div>
+					<div>Unit</div>
+					<div className="text-right pr-2.5 truncate">Simple qty</div>
 				</div>
 
 				{Object.entries(groupedItems).map(([group, groupItems]) => {
@@ -641,6 +630,32 @@ export default function ZohoItemsTable() {
 					);
 				})}
 
+				{idle && (
+					<div className="px-5 py-16 text-center">
+						<div className="w-14 h-14 rounded bg-surface-2 border border-line mx-auto mb-3.5 flex items-center justify-center">
+							<svg className="text-muted-3" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+								<path d="M21 12a9 9 0 1 1-3-6.7" />
+								<path d="M21 4v5h-5" />
+							</svg>
+						</div>
+						<div className="text-[14.5px] font-black text-heading mb-1">
+							{load.phase === 'error'
+								? 'Could not load low stock items'
+								: 'Low stock items are not loaded yet'}
+						</div>
+						<p className="text-[13px] text-muted-2 m-0 max-w-[460px] mx-auto leading-relaxed">
+							{load.phase === 'error'
+								? load.error
+								: 'Reads every low item from Zoho and leaves out those already on an open PO. It takes a little while on a large catalogue.'}
+						</p>
+						<button
+							onClick={() => startLoad({ force: true })}
+							className="mt-4 h-9 px-[14px] rounded border border-brand bg-brand shadow-card hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer inline-flex items-center justify-center gap-1.5 transition-all duration-200 ease-smooth">
+							{load.phase === 'error' ? 'Try again' : 'Load low stock items'}
+						</button>
+					</div>
+				)}
+
 				{loading && items.length === 0 && !isDesktop && (
 					<div>
 						{Array.from({ length: 5 }, (_, i) => (
@@ -660,11 +675,11 @@ export default function ZohoItemsTable() {
 				)}
 
 				{loading && items.length === 0 && isDesktop && (
-					<div className="px-[18px] py-2">
+					<div className="px-[14px]">
 						{Array.from({ length: 6 }, (_, i) => (
 							<div
 								key={i}
-								className="grid items-center gap-4 py-[15px] border-b border-line-4 last:border-0"
+								className="grid items-center gap-4 h-[54px] border-b border-line-4 last:border-0"
 								style={{ gridTemplateColumns: LOW_TABLE_COLS }}>
 								<div className="skeleton h-[18px] w-[18px] rounded" />
 								<div className="skeleton h-3.5" style={{ width: `${55 + ((i * 13) % 35)}%` }} />
@@ -692,7 +707,7 @@ export default function ZohoItemsTable() {
 					</div>
 				)}
 
-				{!loading && filteredItems.length === 0 && (
+				{!loading && !idle && filteredItems.length === 0 && (
 					<div className="px-5 py-16 text-center">
 						<div className="w-14 h-14 rounded bg-surface-2 border border-line mx-auto mb-3.5 flex items-center justify-center">
 							<svg className="text-muted-3" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -742,7 +757,7 @@ export default function ZohoItemsTable() {
 						</button>
 						<button
 							onClick={() => openNewPO(true)}
-							className="h-9 sm:h-8 flex-1 sm:flex-none px-4 rounded border-none bg-brand hover:bg-brand-600 text-white font-black text-[12.5px] cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
+							className="h-9 sm:h-8 flex-1 sm:flex-none px-4 rounded border-none bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-black text-[12.5px] cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
 							<span className="sm:hidden">Create PO</span>
 							<span className="hidden sm:inline">Create purchase order</span>
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

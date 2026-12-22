@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useId, useRef, useState } from 'react';
+import Floating, { moveFocus } from '../ui/Floating';
 import StatusMenu from './StatusMenu';
 
-const MENU_WIDTH = 190;
+const MENU_WIDTH = 200;
 
 function Item({ icon, label, onClick, trailing, active }) {
 	return (
 		<button
 			type="button"
 			onClick={onClick}
-			className={`w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] border-none cursor-pointer ${
-				active ? 'bg-brand-bg text-link' : 'bg-transparent text-body hover:bg-surface-2'
-			}`}>
-			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+			role="menuitem"
+			className={`lp-option ${active ? '!bg-brand-50 !text-brand font-medium' : ''}`}>
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
 				{icon}
 			</svg>
 			<span className="flex-1 truncate">{label}</span>
@@ -45,60 +44,19 @@ export default function PoRowActions({
 }) {
 	const [open, setOpen] = useState(false);
 	const [statusOpen, setStatusOpen] = useState(false);
-	const [position, setPosition] = useState(null);
 	const buttonRef = useRef(null);
-	const menuRef = useRef(null);
+	const menuId = useId();
 
-	const close = () => {
+	const close = useCallback(() => {
 		setOpen(false);
 		setStatusOpen(false);
-	};
+	}, []);
 
 	const toggle = (e) => {
 		e.stopPropagation();
-		if (open) {
-			close();
-			return;
-		}
-		const rect = buttonRef.current.getBoundingClientRect();
-		const left = Math.max(
-			8,
-			Math.min(rect.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8),
-		);
-		// Open upwards when there is not room for the menu below the row.
-		const top =
-			window.innerHeight - rect.bottom > 150 ? rect.bottom + 4 : rect.top - 128;
-		setPosition({ top: Math.max(8, top), left });
-		setOpen(true);
+		if (open) close();
+		else setOpen(true);
 	};
-
-	useEffect(() => {
-		if (!open) return undefined;
-		const onDown = (e) => {
-			if (menuRef.current?.contains(e.target)) return;
-			if (buttonRef.current?.contains(e.target)) return;
-			close();
-		};
-		const onKey = (e) => {
-			if (e.key === 'Escape') close();
-		};
-		// A fixed menu would float away from its row as the page scrolls, so a
-		// scroll closes it instead.
-		const onScroll = (e) => {
-			if (menuRef.current?.contains(e.target)) return;
-			close();
-		};
-		document.addEventListener('mousedown', onDown);
-		document.addEventListener('keydown', onKey);
-		window.addEventListener('scroll', onScroll, true);
-		window.addEventListener('resize', close);
-		return () => {
-			document.removeEventListener('mousedown', onDown);
-			document.removeEventListener('keydown', onKey);
-			window.removeEventListener('scroll', onScroll, true);
-			window.removeEventListener('resize', close);
-		};
-	}, [open]);
 
 	return (
 		<>
@@ -110,9 +68,10 @@ export default function PoRowActions({
 				aria-label="Actions"
 				aria-haspopup="menu"
 				aria-expanded={open}
-				className={`w-8 h-8 rounded flex items-center justify-center border cursor-pointer disabled:opacity-40 ${
+				aria-controls={open ? menuId : undefined}
+				className={`w-8 h-8 rounded-lg flex items-center justify-center border cursor-pointer disabled:opacity-40 ${
 					open
-						? 'bg-surface-2 border-line-2 text-heading'
+						? 'bg-surface-2 border-line-2 text-heading shadow-[var(--ring)]'
 						: 'bg-transparent border-transparent text-muted hover:bg-surface-2 hover:text-body-2'
 				}`}>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -122,15 +81,18 @@ export default function PoRowActions({
 				</svg>
 			</button>
 
-			{open &&
-				position &&
-				createPortal(
-					<div
-						ref={menuRef}
-						role="menu"
-						onClick={(e) => e.stopPropagation()}
-						className="fixed z-[90] animate-slide-down bg-surface border border-line-2 rounded shadow-pop py-1"
-						style={{ top: position.top, left: position.left, width: MENU_WIDTH }}>
+			<Floating
+				id={menuId}
+				open={open}
+				anchorRef={buttonRef}
+				onClose={close}
+				width={MENU_WIDTH}
+				role="menu"
+				// The row behind opens the order on click; React carries a click
+				// out of a portal to it, so it stops here.
+				onClick={(e) => e.stopPropagation()}
+				onKeyDown={(e) => moveFocus(e, e.currentTarget, '[role="menuitem"]')}
+				className="!p-1.5 !overflow-visible gap-0.5">
 						<Item
 							label="View"
 							onClick={() => {
@@ -192,8 +154,8 @@ export default function PoRowActions({
 								}
 							/>
 							{statusOpen && (
-								<div className="absolute top-0 right-full pr-1">
-									<div className="animate-slide-down bg-surface border border-line-2 rounded shadow-pop">
+								<div className="absolute -top-1.5 right-full pr-1">
+									<div className="lp-pop lp-flush animate-fade-in">
 										<StatusMenu
 											workflow={workflow}
 											currentStatusId={followup?.statusId ?? null}
@@ -208,9 +170,7 @@ export default function PoRowActions({
 								</div>
 							)}
 						</div>
-					</div>,
-					document.body,
-				)}
+			</Floating>
 		</>
 	);
 }

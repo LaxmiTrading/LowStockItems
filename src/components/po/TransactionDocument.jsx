@@ -54,19 +54,33 @@ const PURCHASE = new Set(['purchaseorders', 'bills', 'vendorcredits']);
 // A credit consumes its own value rather than leaving a balance to pay.
 const CREDIT = new Set(['creditnotes', 'vendorcredits']);
 
+// Written out in full so Tailwind keeps them (see PILL in PurchaseOrderPanel,
+// which cannot be imported here without a cycle).
+const PILL = {
+	neutral: 'lp-pill lp-pill-neutral',
+	blue: 'lp-pill lp-pill-blue',
+	green: 'lp-pill lp-pill-green',
+	amber: 'lp-pill lp-pill-amber',
+	red: 'lp-pill lp-pill-red',
+};
+
+// The Salon prototypes' pill palette, as on the purchase-order list.
 function statusTone(status) {
 	const s = String(status || '').toLowerCase();
-	if (['paid', 'closed', 'billed'].includes(s)) {
-		return 'bg-ok-bg text-ok border-ok-border';
-	}
-	if (['overdue', 'void', 'cancelled'].includes(s)) {
-		return 'bg-danger-bg text-danger border-danger-border';
-	}
-	if (['open', 'unpaid', 'partially_paid', 'partially_billed', 'issued'].includes(s)) {
-		return 'bg-warn-bg text-warn-2 border-warn-border';
-	}
-	return 'bg-surface-2 text-muted border-line';
+	let tone = 'neutral';
+	if (['paid', 'closed', 'billed'].includes(s)) tone = 'green';
+	else if (['overdue', 'void', 'cancelled'].includes(s)) tone = 'red';
+	else if (s.startsWith('partially')) tone = 'amber';
+	else if (['open', 'unpaid', 'issued', 'sent'].includes(s)) tone = 'blue';
+	return PILL[tone];
 }
+
+// Zoho's status code in sentence case. PurchaseOrderPanel has the same
+// helper; importing it here would be circular, as that panel renders this.
+const zohoStatusLabel = (status) => {
+	const s = String(status || '').replace(/_/g, ' ');
+	return s.charAt(0).toUpperCase() + s.slice(1);
+};
 
 /**
  * One transaction, opened from the list.
@@ -222,9 +236,8 @@ export default function TransactionDocument({ type, docId, number, onBack }) {
 											{cfg.docTitle}
 										</span>
 										{doc?.status && (
-											<span
-												className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${statusTone(doc.status)}`}>
-												{String(doc.status).replace(/_/g, ' ')}
+											<span className={statusTone(doc.status)}>
+												{zohoStatusLabel(doc.status)}
 											</span>
 										)}
 									</div>

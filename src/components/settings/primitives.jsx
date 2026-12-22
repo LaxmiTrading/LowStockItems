@@ -5,12 +5,16 @@
 // would have let the two drift apart.
 
 export const field =
-	'w-full h-9 border border-line-2 rounded px-3 text-[13.5px] bg-surface text-body outline-none transition-colors focus:border-muted-3';
+	'w-full h-9 border border-line-2 rounded px-2.5 text-[13px] bg-surface text-body outline-none transition-colors focus:border-brand';
 
 export function Card({ title, hint, children }) {
 	return (
-		<div className="bg-surface border border-line rounded p-4 sm:p-5 mb-4 max-w-[760px]">
-			<div className="text-[14px] font-black text-heading">{title}</div>
+		// 960 rather than 760: the allowed-moves grid is a column per stage, and at
+		// 760 it scrolled sideways even on a wide desktop.
+		<div className="bg-surface border border-line rounded p-4 sm:p-[22px] mb-4 max-w-[960px]">
+			<div className={`text-[16px] leading-[22px] font-black text-heading ${hint ? '' : 'mb-4'}`}>
+				{title}
+			</div>
 			{hint && (
 				<p className="text-[12.5px] text-muted-2 mt-1 mb-4 leading-relaxed">
 					{hint}

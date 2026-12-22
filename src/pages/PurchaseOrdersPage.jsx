@@ -24,6 +24,7 @@ import { useAuth } from '../lib/auth';
 import { StatusPill } from '../components/po/FollowUpTimeline';
 import PurchaseOrderPanel, {
 	poStatusTone,
+	zohoStatusLabel,
 } from '../components/po/PurchaseOrderPanel';
 import PoRowActions from '../components/po/PoRowActions';
 import LogCallModal from '../components/po/LogCallModal';
@@ -31,9 +32,11 @@ import RespondModal from '../components/po/RespondModal';
 import Pagination from '../components/Pagination';
 import MetricCard from '../components/MetricCard';
 import { useIsDesktop } from '../lib/useMediaQuery';
+import PageToolbar from '../components/ui/PageToolbar';
 
+// Status is sized for its longest label, "Partially billed", on one line.
 const COLS =
-	'100px 120px minmax(0,1.6fr) 96px minmax(0,1.1fr) 130px minmax(0,110px) 44px';
+	'100px 124px minmax(0,1.6fr) 136px minmax(0,1.1fr) 130px minmax(0,120px) 44px';
 
 const money = (v) =>
 	'₹' +
@@ -59,7 +62,7 @@ const fmtDate = (d) => {
 const statusLabel = (s) =>
 	String(s || '').toLowerCase() === 'open'
 		? 'Issued'
-		: String(s || '—').replace(/_/g, ' ');
+		: zohoStatusLabel(s || '—');
 
 const FILTERS = [
 	['all', 'All'],
@@ -233,19 +236,8 @@ export default function PurchaseOrdersPage() {
 	);
 
 	return (
-		<div className="px-4 sm:px-6 lg:px-7 pt-5 lg:pt-6 pb-[70px] max-w-[1400px]">
-			{/* Title row */}
-			<div className="flex items-end gap-3 mb-5 flex-wrap">
-				<div className="min-w-0">
-					<h1 className="text-[20px] lg:text-[23px] font-black text-heading tracking-[-.02em] m-0">
-						Purchase orders
-					</h1>
-					<p className="text-[13px] text-muted-2 m-0 mt-1">
-						Every order still open with a vendor — drafts not yet sent, and
-						issued orders not yet billed.
-					</p>
-				</div>
-				<div className="flex-1" />
+		<div className="px-4 sm:px-[22px] pb-[70px]">
+			<PageToolbar title="Purchase orders">
 				<button
 					onClick={() => startLoad({ force: true })}
 					disabled={loading}
@@ -264,7 +256,7 @@ export default function PurchaseOrdersPage() {
 					</svg>
 					{loading ? 'Refreshing…' : 'Refresh'}
 				</button>
-			</div>
+			</PageToolbar>
 
 			{/* Metric cards. Value is accented — it is the figure that says how much
 			    is riding on these vendors answering the phone. */}
@@ -331,7 +323,7 @@ export default function PurchaseOrdersPage() {
 
 			{/* Toolbar */}
 			<div className="flex items-center gap-2.5 mb-3.5 flex-wrap">
-				<div className="group flex items-center gap-2 border border-line-2 rounded bg-surface px-[11px] h-10 lg:h-9 flex-1 lg:flex-none lg:w-72 transition-colors focus-within:border-muted-3">
+				<div className="group flex items-center gap-2 border border-line-2 rounded bg-surface px-[11px] h-10 lg:h-9 basis-full sm:basis-auto sm:flex-1 sm:min-w-[240px] lg:flex-none lg:w-[340px] transition-colors focus-within:border-muted-3">
 					<svg
 						width="15"
 						height="15"
@@ -405,15 +397,15 @@ export default function PurchaseOrdersPage() {
 			{/* Table */}
 			<div className="bg-surface border border-line rounded overflow-hidden">
 				<div
-					className="hidden lg:grid px-[18px] py-3 bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em] items-center"
+					className="hidden lg:grid gap-x-3 px-[14px] py-[15px] bg-surface-2 border-b border-line-2 text-[13px] leading-4 font-bold text-heading items-center"
 					style={{ gridTemplateColumns: COLS }}>
-					<div>DATE</div>
-					<div>PURCHASE ORDER#</div>
-					<div>VENDOR NAME</div>
-					<div>STATUS</div>
-					<div>FOLLOW-UP</div>
-					<div>NEXT CALL</div>
-					<div className="text-right pr-2.5">AMOUNT</div>
+					<div>Date</div>
+					<div>Purchase order#</div>
+					<div>Vendor name</div>
+					<div>Status</div>
+					<div>Follow-up</div>
+					<div>Next call</div>
+					<div className="text-right pr-2.5">Amount</div>
 					<div>
 						<span className="sr-only">Actions</span>
 					</div>
@@ -425,7 +417,7 @@ export default function PurchaseOrdersPage() {
 							isDesktop ? (
 								<div
 									key={i}
-									className="grid px-[18px] py-[13px] border-b border-line-4 items-center gap-3"
+									className="grid gap-x-3 px-[14px] py-[13px] border-b border-line-4 items-center"
 									style={{ gridTemplateColumns: COLS }}>
 									<div className="skeleton h-3.5 w-20" />
 									<div className="skeleton h-3.5 w-24" />
@@ -510,7 +502,7 @@ export default function PurchaseOrdersPage() {
 									onClick={() => setOpenOrder(o)}
 									onKeyDown={rowKeyDown(o)}
 									style={{ gridTemplateColumns: COLS, '--i': Math.min(i, 20) }}
-									className={`group grid px-[18px] py-[9px] border-b border-line-4 last:border-b-0 text-[13.5px] items-center bg-surface hover:bg-brand-50/50 focus-visible:bg-brand-50/60 outline-none transition-colors duration-150 cursor-pointer ${
+									className={`group grid gap-x-3 px-[14px] min-h-[54px] py-2 border-b border-line-4 last:border-b-0 text-[13px] items-center bg-surface hover:bg-brand-50/50 focus-visible:bg-brand-50/60 outline-none transition-colors duration-150 cursor-pointer ${
 										busy ? 'opacity-60' : ''
 									}`}>
 									<div className="text-body-3 num text-[12.5px]">
@@ -522,7 +514,7 @@ export default function PurchaseOrdersPage() {
 									<div className="text-body truncate pr-3">{o.vendor_name}</div>
 									<div>
 										<span
-											className={`inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${poStatusTone(o.status)}`}>
+											className={poStatusTone(o.status)}>
 											{statusLabel(o.status)}
 										</span>
 									</div>
@@ -579,7 +571,7 @@ export default function PurchaseOrdersPage() {
 										</span>
 										<div className="flex items-center gap-1 flex-shrink-0">
 											<span
-												className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${poStatusTone(o.status)}`}>
+												className={poStatusTone(o.status)}>
 												{statusLabel(o.status)}
 											</span>
 											<div onClick={(e) => e.stopPropagation()}>

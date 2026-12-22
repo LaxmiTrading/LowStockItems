@@ -107,7 +107,7 @@ export default function NotificationsCard() {
 					<button
 						onClick={enable}
 						disabled={busy}
-						className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 disabled:cursor-default transition-all duration-200 ease-smooth">
+						className="h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 disabled:cursor-default transition-all duration-200 ease-smooth">
 						{busy
 							? 'Working…'
 							: permission === 'granted'

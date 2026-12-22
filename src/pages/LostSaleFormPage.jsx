@@ -297,7 +297,7 @@ export default function LostSaleFormPage() {
 	};
 
 	return (
-		<div className="fixed top-[52px] left-[var(--nav-w)] right-0 bottom-0 z-[70] bg-surface flex flex-col">
+		<div className="fixed top-[var(--topbar-h)] left-[var(--nav-w)] right-0 bottom-0 z-[70] bg-surface flex flex-col">
 			{/* Header */}
 			<div className="h-14 sm:h-16 flex-shrink-0 bg-surface border-b border-line flex items-center justify-between gap-2 px-3 sm:px-6">
 				<div className="flex items-center gap-3 min-w-0">
@@ -382,15 +382,18 @@ export default function LostSaleFormPage() {
 				{/* Date */}
 				<div className="px-4 sm:px-8 py-5 sm:py-6 flex flex-col gap-5">
 					<Field label="Date" required error={errors.date}>
-						<DatePicker
-							value={date}
-							max={today()}
-							invalid={!!errors.date}
-							onChange={(d) => {
-								setDate(d);
-								setErrors((x) => ({ ...x, date: null }));
-							}}
-						/>
+						<div className="max-w-[260px]">
+							<DatePicker
+								ariaLabel="Date"
+								value={date}
+								max={today()}
+								invalid={!!errors.date}
+								onChange={(d) => {
+									setDate(d);
+									setErrors((x) => ({ ...x, date: null }));
+								}}
+							/>
+						</div>
 					</Field>
 				</div>
 
@@ -410,16 +413,16 @@ export default function LostSaleFormPage() {
 						</div>
 
 						<div
-							className="hidden lg:grid bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em]"
+							className="hidden lg:grid bg-surface-2 border-b border-line text-[13px] leading-4 font-bold text-heading"
 							style={{ gridTemplateColumns: ITEM_COLS }}>
 							<div className="px-3.5 py-2.5 border-r border-line min-w-0">
-								ITEM DETAILS
+								Item details
 							</div>
 							<div className="px-3.5 py-2.5 border-r border-line text-right min-w-0">
-								STOCK ON HAND
+								Stock on hand
 							</div>
 							<div className="px-3.5 py-2.5 text-right min-w-0">
-								QTY WANTED{' '}
+								Qty wanted{' '}
 								<span className="font-normal normal-case tracking-normal text-muted-2">
 									(optional)
 								</span>
@@ -633,7 +636,7 @@ export default function LostSaleFormPage() {
 				<button
 					onClick={handleSave}
 					disabled={saving}
-					className="h-10 sm:h-[34px] flex-1 sm:flex-none px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 ease-smooth">
+					className="h-10 sm:h-[34px] flex-1 sm:flex-none px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 ease-smooth">
 					{saving && (
 						<span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
 					)}

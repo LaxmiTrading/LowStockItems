@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 
 // The gap between anchor and popover, and the margin kept from the viewport.
 const GAP = 4;
-const EDGE = 12;
+const EDGE = 8;
 
 /**
  * Place a `position: fixed` popover against the element that opened it.
@@ -62,9 +62,15 @@ export function useAnchoredPosition({
 		measure();
 		window.addEventListener('resize', measure);
 		window.addEventListener('scroll', measure, true);
+		// Content still loading above the anchor moves it without a scroll or
+		// resize event, which left the popover where the anchor used to be.
+		const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+		ro?.observe(document.body);
+		if (anchorRef.current) ro?.observe(anchorRef.current);
 		return () => {
 			window.removeEventListener('resize', measure);
 			window.removeEventListener('scroll', measure, true);
+			ro?.disconnect();
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, matchWidth, ...deps]);
@@ -72,7 +78,14 @@ export function useAnchoredPosition({
 	return place;
 }
 
-/** The style for a popover placed by useAnchoredPosition. */
+/**
+ * The style for a popover placed by useAnchoredPosition.
+ *
+ * Unplaced, it is transparent and ignores the pointer rather than
+ * `visibility: hidden`: visibility is inherited and, under the app's
+ * reduced-motion rule, transitions, so the rows inside stayed hidden — and
+ * unfocusable — after the panel itself had appeared.
+ */
 export function anchoredStyle(place) {
 	return {
 		position: 'fixed',
@@ -81,6 +94,7 @@ export function anchoredStyle(place) {
 		top: place?.top,
 		bottom: place?.bottom,
 		maxHeight: place?.maxHeight,
-		visibility: place ? 'visible' : 'hidden',
+		opacity: place ? undefined : 0,
+		pointerEvents: place ? undefined : 'none',
 	};
 }

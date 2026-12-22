@@ -5,6 +5,7 @@ import { invalidateTransactionDocument } from '../ZohoAPI';
 import FollowUpTab from './FollowUpTab';
 import { StatusPill } from './FollowUpTimeline';
 import StatusMenu from './StatusMenu';
+import Floating, { moveFocus } from '../ui/Floating';
 import LogCallModal from './LogCallModal';
 import RespondModal from './RespondModal';
 import ConfirmDialog from '../ConfirmDialog';
@@ -32,14 +33,32 @@ const fmtDate = (d) => {
 // Zoho's own status colouring, expressed in tokens so both themes hold: billed
 // and closed are settled, cancelled is a dead end, a draft is not yet real, and
 // anything else is the issued order still waiting on a vendor.
+// Spelled out in full, never built from the tone name: Tailwind keeps a
+// component class only if it finds it written in the source.
+export const PILL = {
+	neutral: 'lp-pill lp-pill-neutral',
+	blue: 'lp-pill lp-pill-blue',
+	green: 'lp-pill lp-pill-green',
+	amber: 'lp-pill lp-pill-amber',
+	red: 'lp-pill lp-pill-red',
+};
+
+// The Salon prototypes' pill palette: grey draft, blue issued, amber part-way,
+// green done, red cancelled. Returns the full `.lp-pill` class.
 export function poStatusTone(status) {
 	const s = String(status || '').toLowerCase();
-	if (['billed', 'closed'].includes(s))
-		return 'bg-ok-bg text-ok border-ok-border';
-	if (['cancelled', 'void'].includes(s))
-		return 'bg-danger-bg text-danger border-danger-border';
-	if (s === 'draft') return 'bg-surface-2 text-muted border-line-2';
-	return 'bg-warn-bg text-warn-2 border-warn-border';
+	let tone = 'blue';
+	if (['billed', 'closed'].includes(s)) tone = 'green';
+	else if (['cancelled', 'void'].includes(s)) tone = 'red';
+	else if (s === 'draft') tone = 'neutral';
+	else if (s.startsWith('partially')) tone = 'amber';
+	return PILL[tone];
+}
+
+/** Zoho's status code in sentence case: partially_billed becomes "Partially billed". */
+export function zohoStatusLabel(status) {
+	const s = String(status || '').replace(/_/g, ' ');
+	return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /**
@@ -107,6 +126,8 @@ export default function PurchaseOrderPanel({
 	useEffect(() => {
 		if (!statusOpen) return undefined;
 		const onDown = (e) => {
+			// Floating panels are portalled out of this subtree.
+			if (e.target.closest?.('.lp-pop')) return;
 			if (statusRef.current && !statusRef.current.contains(e.target)) {
 				setStatusOpen(false);
 			}
@@ -134,9 +155,8 @@ export default function PurchaseOrderPanel({
 								{order.purchaseorder_number}
 							</span>
 							{order.status && (
-								<span
-									className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border flex-shrink-0 ${poStatusTone(order.status)}`}>
-									{String(order.status).replace(/_/g, ' ')}
+								<span className={`flex-shrink-0 ${poStatusTone(order.status)}`}>
+									{zohoStatusLabel(order.status)}
 								</span>
 							)}
 							{/* Zoho's status and ours answer different questions — where the
@@ -163,7 +183,8 @@ export default function PurchaseOrderPanel({
 								disabled={fu.busy || fu.loading}
 								aria-haspopup="menu"
 								aria-expanded={statusOpen}
-								className="h-7 px-2.5 rounded border border-line-2 bg-surface text-body-3 text-[12px] font-bold cursor-pointer flex items-center gap-1.5 hover:bg-surface-2 disabled:opacity-50 disabled:cursor-default">
+								aria-controls={statusOpen ? 'po-status-menu' : undefined}
+								className="h-7 px-2.5 rounded-lg border border-line-2 bg-surface text-body-3 text-[12px] font-bold cursor-pointer flex items-center gap-1.5 hover:bg-surface-2 aria-expanded:bg-surface-2 aria-expanded:border-brand aria-expanded:shadow-[var(--ring)] disabled:opacity-50 disabled:cursor-default">
 								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 									<path d="m16 3 4 4-4 4" />
 									<path d="M20 7H4" />
@@ -176,7 +197,15 @@ export default function PurchaseOrderPanel({
 								</svg>
 							</button>
 							{statusOpen && (
-								<div className="absolute top-8 right-0 z-30 animate-slide-down bg-surface border border-line-2 rounded shadow-pop">
+								<Floating
+									id="po-status-menu"
+									open
+									flush
+									anchorRef={statusRef}
+									onClose={() => setStatusOpen(false)}
+									minWidth={220}
+									role="menu"
+									onKeyDown={(e) => moveFocus(e, e.currentTarget)}>
 									<StatusMenu
 										workflow={fu.workflow}
 										currentStatusId={followup?.statusId ?? null}
@@ -187,7 +216,7 @@ export default function PurchaseOrderPanel({
 											if (await fu.changeStatus(statusId, force)) setTab('followup');
 										}}
 									/>
-								</div>
+								</Floating>
 							)}
 						</div>
 
@@ -197,7 +226,7 @@ export default function PurchaseOrderPanel({
 							<button
 								onClick={() => setResponding(true)}
 								disabled={fu.loading}
-								className="h-7 px-2.5 rounded border border-brand bg-brand hover:bg-brand-600 text-white text-[12px] font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-default">
+								className="h-7 px-2.5 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white text-[12px] font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-default">
 								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
 									<path d="M20 6L9 17l-5-5" />
 								</svg>
@@ -211,7 +240,7 @@ export default function PurchaseOrderPanel({
 							className={`h-7 px-2.5 rounded text-[12px] font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-default ${
 								owed
 									? 'border border-line-2 bg-surface text-body-2 hover:bg-surface-2'
-									: 'border border-brand bg-brand hover:bg-brand-600 text-white'
+									: 'border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white'
 							}`}>
 							<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 								<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />

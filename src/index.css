@@ -1,8 +1,418 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
+/* ── Type ─────────────────────────────────────────────────────────────────
+   Inter, from the LunaPOS design system, shipped with the app rather than
+   fetched from a font service. LunaPOS uses three weights — 400 body, 500
+   labels/buttons/titles, 600 drawer titles — and tailwind.config.js maps
+   `font-bold` and `font-black` onto 500 and 600 so no call site asks for a
+   weight that does not exist and gets the browser's smeared faux-bold. */
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('./fonts/Inter-400.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('./fonts/Inter-500.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('./fonts/Inter-600.woff2') format('woff2');
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ── LunaPOS fields and floating panels ─────────────────────────────────────
+   Everything that reveals something on click shares these: the 36px trigger,
+   the floating panel (8px padding, 10px radius, control border, soft drop),
+   its 34px options with a tint-and-check selection, the grey header strip a
+   menu opens with, and the calendar grid. Colours go through the theme
+   tokens, so dark mode follows without a second copy. */
+@layer components {
+	/* Status pills, as the Salon list prototypes draw them: 13/16 medium on a
+	   filled tint, no border, title case. Colour is never the only signal �
+	   the word is always there. */
+	.lp-pill {
+		display: inline-flex;
+		align-items: center;
+		white-space: nowrap;
+		font-size: 13px;
+		line-height: 16px;
+		font-weight: 500;
+		padding: 4px 10px;
+		border-radius: 999px;
+	}
+	.lp-pill-neutral { background: #e1e4ea; color: #696f7d; }
+	.lp-pill-blue { background: #e5effd; color: #2a63b8; }
+	.lp-pill-green { background: #d6f7e8; color: #0b8048; }
+	.lp-pill-amber { background: #fdf0dc; color: #9a5b11; }
+	.lp-pill-red { background: #fde8ea; color: #b32639; }
+	[data-theme='dark'] .lp-pill-neutral { background: rgb(255 255 255 / 0.08); color: #aab0bc; }
+	[data-theme='dark'] .lp-pill-blue { background: rgb(65 134 230 / 0.18); color: #8ab6f2; }
+	[data-theme='dark'] .lp-pill-green { background: rgb(16 160 92 / 0.18); color: #6fd3a2; }
+	[data-theme='dark'] .lp-pill-amber { background: rgb(214 140 40 / 0.18); color: #f0b766; }
+	[data-theme='dark'] .lp-pill-red { background: rgb(220 60 80 / 0.18); color: #f28b98; }
+
+	.lp-trigger {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+		max-width: 100%;
+		width: 100%;
+		height: 36px;
+		padding: 0 10px;
+		border: 1px solid rgb(var(--c-line-2));
+		border-radius: 8px;
+		background: rgb(var(--c-surface));
+		color: rgb(var(--c-body));
+		font-size: 13px;
+		line-height: 16px;
+		text-align: left;
+		cursor: pointer;
+		outline: none;
+	}
+	.lp-trigger:hover:not(:disabled),
+	.lp-trigger[aria-expanded='true'] {
+		background: rgb(var(--c-surface-2));
+	}
+	.lp-trigger[aria-expanded='true'],
+	.lp-trigger:focus-visible {
+		border-color: rgb(var(--c-brand));
+		box-shadow: var(--ring);
+	}
+	.lp-trigger[data-invalid='true'] {
+		border-color: rgb(var(--c-danger));
+	}
+	.lp-trigger:disabled {
+		background: rgb(var(--c-surface-2));
+		opacity: 0.65;
+		cursor: default;
+	}
+	.lp-trigger.lp-sm {
+		height: 28px;
+		padding: 0 8px;
+		font-size: 12.5px;
+		gap: 6px;
+	}
+	.lp-trigger > .lp-label {
+		flex: 1;
+		min-width: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.lp-trigger > .lp-placeholder {
+		color: rgb(var(--c-muted));
+	}
+	.lp-trigger > svg {
+		flex: none;
+		color: rgb(var(--c-muted));
+	}
+	.lp-chevron {
+		flex: none;
+		display: inline-flex;
+		color: rgb(var(--c-muted));
+		transition: transform 0.15s;
+	}
+	[aria-expanded='true'] > .lp-chevron {
+		transform: rotate(180deg);
+	}
+
+	.lp-pop {
+		display: flex;
+		flex-direction: column;
+		background: rgb(var(--c-surface));
+		color: rgb(var(--c-body));
+		border: 1px solid rgb(var(--c-line-2));
+		border-radius: 10px;
+		box-shadow: var(--shadow-menu);
+		padding: 8px;
+		overflow: auto;
+		text-align: left;
+		font-size: 13px;
+	}
+	/* Menus whose rows run to the edge, with a header strip or a footer. */
+	.lp-pop.lp-flush {
+		padding: 0;
+		border-color: rgb(var(--c-line));
+		border-radius: 8px;
+		box-shadow: var(--shadow-pop);
+		overflow: hidden;
+	}
+	.lp-options {
+		display: grid;
+		gap: 2px;
+		padding: 6px;
+		min-height: 0;
+		overflow-y: auto;
+	}
+	.lp-pop:not(.lp-flush) > .lp-options {
+		padding: 0;
+	}
+	.lp-option {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		min-height: 34px;
+		padding: 7px 10px;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: rgb(var(--c-body));
+		font-size: 13px;
+		line-height: 16px;
+		text-align: left;
+		overflow-wrap: anywhere;
+		cursor: pointer;
+		outline: none;
+	}
+	.lp-option:hover:not(:disabled),
+	.lp-option:focus-visible,
+	.lp-option[data-active='true'] {
+		background: rgb(var(--c-surface-2));
+		box-shadow: inset 0 0 0 1px rgb(var(--c-line));
+	}
+	.lp-option[aria-selected='true'] {
+		color: rgb(var(--c-brand));
+		background: rgb(var(--c-brand-50));
+		font-weight: 500;
+	}
+	.lp-option:disabled {
+		color: rgb(var(--c-muted-3));
+		cursor: default;
+	}
+	.lp-option.lp-danger {
+		color: rgb(var(--c-danger));
+	}
+	.lp-option .lp-check {
+		margin-left: auto;
+		flex: none;
+		color: rgb(var(--c-brand));
+	}
+	.lp-option > svg:first-child {
+		flex: none;
+	}
+	.lp-menuhead {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 14px;
+		background: rgb(var(--c-surface-2));
+		border-bottom: 1px solid rgb(var(--c-line));
+		font-size: 13px;
+		font-weight: 500;
+		color: rgb(var(--c-heading));
+	}
+	.lp-optfoot {
+		padding: 4px 6px;
+		border-top: 1px solid rgb(var(--c-line));
+	}
+	.lp-optfoot .lp-option {
+		color: rgb(var(--c-brand));
+		font-weight: 500;
+	}
+	.lp-groupname {
+		padding: 10px 8px 4px;
+		border-top: 1px solid rgb(var(--c-line));
+		font-size: 11px;
+		text-transform: uppercase;
+		color: rgb(var(--c-muted));
+	}
+	.lp-groupname:first-child {
+		border-top: 0;
+	}
+	.lp-emptyrow {
+		padding: 18px 8px;
+		text-align: center;
+		font-size: 13px;
+		color: rgb(var(--c-muted));
+	}
+	/* Lookup results: a name over a secondary line, 50px tall. */
+	.lp-searchrow {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		min-height: 50px;
+		padding: 7px 10px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: rgb(var(--c-body));
+		text-align: left;
+		cursor: pointer;
+		outline: none;
+	}
+	.lp-searchrow:hover,
+	.lp-searchrow:focus-visible,
+	.lp-searchrow[data-active='true'] {
+		background: rgb(var(--c-surface-2));
+	}
+	.lp-searchrow[aria-selected='true'] {
+		background: rgb(var(--c-brand-50));
+	}
+	.lp-moreline {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 5px;
+		margin-top: 4px;
+		font-size: 12px;
+		line-height: 16px;
+		color: rgb(var(--c-muted));
+		overflow-wrap: anywhere;
+	}
+	.lp-tag {
+		display: inline-flex;
+		align-items: center;
+		white-space: nowrap;
+		padding: 1px 6px;
+		border: 1px solid rgb(var(--c-line));
+		border-radius: 4px;
+		background: rgb(var(--c-surface-2));
+		font-size: 11px;
+		line-height: 14px;
+		font-weight: 500;
+		color: rgb(var(--c-muted));
+	}
+	.lp-query {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		padding: 0 10px;
+		margin-bottom: 8px;
+		border: 1px solid rgb(var(--c-line-2));
+		border-radius: 8px;
+		background: rgb(var(--c-surface));
+		flex: none;
+	}
+	.lp-query:focus-within {
+		border-color: rgb(var(--c-brand));
+		box-shadow: var(--ring);
+	}
+	.lp-query > input::placeholder {
+		color: rgb(var(--c-muted));
+	}
+	.lp-query > svg {
+		flex: none;
+		color: rgb(var(--c-muted));
+	}
+	.lp-query > input {
+		flex: 1;
+		width: 0;
+		min-width: 0;
+		height: 100%;
+		border: 0;
+		outline: none;
+		background: transparent;
+		color: rgb(var(--c-body));
+		font-size: 13px;
+	}
+	.lp-query > input:focus-visible {
+		box-shadow: none;
+	}
+
+	/* Calendar: Monday-first, 32px day cells, a filled primary selection and
+	   a primary "today"; the title switches to months, then years. */
+	.lp-calhead {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 6px;
+	}
+	.lp-calhead button {
+		display: grid;
+		place-items: center;
+		height: 28px;
+		min-width: 28px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: rgb(var(--c-heading));
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 18px;
+		cursor: pointer;
+	}
+	.lp-calhead button:hover:not(:disabled) {
+		background: rgb(var(--c-surface-2));
+	}
+	.lp-calhead button:disabled {
+		cursor: default;
+	}
+	.lp-calhead .lp-grow {
+		flex: 1;
+	}
+	.lp-calbody {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 2px;
+		text-align: center;
+	}
+	.lp-calbody.lp-big {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 6px;
+		padding: 4px 0;
+	}
+	.lp-calbody > span {
+		font-size: 12px;
+		line-height: 26px;
+		color: rgb(var(--c-muted));
+	}
+	.lp-calbody button {
+		justify-self: center;
+		width: 100%;
+		max-width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: rgb(var(--c-body));
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+		outline: none;
+	}
+	.lp-calbody.lp-big button {
+		max-width: none;
+		height: 46px;
+	}
+	.lp-calbody .lp-outside {
+		color: rgb(var(--c-muted));
+	}
+	.lp-calbody [aria-current='date'] {
+		color: rgb(var(--c-brand));
+		font-weight: 600;
+	}
+	.lp-calbody [aria-pressed='true'] {
+		background: rgb(var(--c-brand));
+		color: #fff;
+		font-weight: 500;
+	}
+	.lp-calbody button:hover:enabled,
+	.lp-calbody button:focus-visible {
+		box-shadow: inset 0 0 0 1.5px rgb(var(--c-brand));
+	}
+	.lp-calbody button:disabled {
+		color: rgb(var(--c-muted-4));
+		cursor: not-allowed;
+	}
+}
 
 /* ── Theme ────────────────────────────────────────────────────────────────
    Every Tailwind colour resolves to one of these variables, so switching
@@ -23,87 +433,108 @@
 	/* Width of the navigation rail, published by AppShell. The two full-page
 	   forms and the low-stock selection bar are `fixed`, so they cannot be laid
 	   out beside the sidebar and have to be told how wide it is. It has three
-	   values now — 0 on a phone, 60 collapsed, 236 expanded — so a magic number
+	   values now — 0 on a phone, 68 collapsed, 232 expanded — so a magic number
 	   copied into three files would have been wrong in two of them.
 	   This default covers the first paint, before AppShell's effect runs. */
 	--nav-w: 0px;
-	--c-app: 238 241 245;
+
+	/* Height of the top bar (LunaPOS: 64px). Sticky toolbars and the two
+	   full-page forms sit directly under it, so it is published once here
+	   rather than repeated as a number in each of them. */
+	--topbar-h: 64px;
+
+	/* ── LunaPOS palette ────────────────────────────────────────────────────
+	   Neutrals: ink #0E121B, secondary #696F7D, muted #99A0AE, control border
+	   #CACFD8, divider #E1E4EA, subtle #F5F7FA, on a white canvas. */
+	--c-app: 255 255 255;
 	--c-surface: 255 255 255;
-	--c-surface-2: 246 247 249;
-	--c-surface-3: 251 252 253;
-	--c-surface-4: 244 245 247;
-	--c-sidebar: 250 251 252;
-	--c-line: 230 232 235;
-	--c-line-2: 215 219 224;
-	--c-line-3: 236 238 241;
-	--c-line-4: 241 242 244;
-	--c-heading: 35 40 48;
-	--c-body: 51 58 69;
-	--c-body-2: 74 80 87;
-	--c-body-3: 91 98 112;
-	--c-muted: 139 145 154;
-	--c-muted-2: 154 160 168;
-	--c-muted-3: 167 173 181;
-	--c-muted-4: 207 212 218;
+	--c-surface-2: 245 247 250;
+	--c-surface-3: 250 251 252;
+	--c-surface-4: 242 245 248;
+	--c-sidebar: 245 247 250;
+	--c-line: 225 228 234;
+	--c-line-2: 202 207 216;
+	--c-line-3: 225 228 234;
+	--c-line-4: 236 239 243;
+	--c-heading: 14 18 27;
+	--c-body: 14 18 27;
+	--c-body-2: 43 48 59;
+	--c-body-3: 82 88 102;
+	--c-muted: 105 111 125;
+	--c-muted-2: 105 111 125;
+	--c-muted-3: 153 160 174;
+	--c-muted-4: 202 207 216;
 
 	/* The chevron a <select> wears. Held as a token because a data URI
 	   cannot interpolate a custom property, so each theme needs its own
 	   copy — matched on how heavy it reads, not on the token name. */
-	--icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b919a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-	--c-brand: 64 141 251;
-	--c-link: 47 123 224;
-	--c-link-hover: 31 106 208;
-	--c-brand-bg: 234 242 255;
-	--c-brand-border: 207 224 251;
-	--c-brand-50: 242 247 255;
-	--c-brand-100: 226 237 255;
-	--c-brand-200: 199 220 254;
-	--c-brand-300: 156 195 253;
-	--c-brand-400: 107 166 252;
-	--c-brand-500: 64 141 251;
-	--c-brand-600: 47 123 224;
-	--c-brand-700: 34 99 187;
-	--c-brand-800: 27 78 148;
-	--c-brand-900: 23 63 118;
-	--c-ok: 26 157 84;
-	--c-ok-bg: 233 247 239;
-	--c-ok-border: 191 229 207;
-	--c-warn: 199 119 0;
-	--c-warn-2: 176 106 0;
-	--c-warn-bg: 253 242 220;
-	--c-warn-border: 242 215 154;
-	--c-danger: 224 50 43;
-	--c-danger-bg: 253 236 235;
-	--c-danger-border: 243 210 210;
-	--c-row-selected: 244 249 255;
+	--icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696f7d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+
+	/* Primary #2B6BD1, hover #2259B5, pressed #1C4A99; light #EBF3FD for
+	   selected context, tint #F0F7FE for a selected row or option. The scale
+	   in between is interpolated so existing brand-N call sites keep a
+	   sensible step. */
+	--c-brand: 43 107 209;
+	--c-link: 43 107 209;
+	--c-link-hover: 34 89 181;
+	--c-brand-bg: 235 243 253;
+	--c-brand-border: 200 219 246;
+	--c-brand-50: 240 247 254;
+	--c-brand-100: 235 243 253;
+	--c-brand-200: 200 219 246;
+	--c-brand-300: 150 185 236;
+	--c-brand-400: 92 144 222;
+	--c-brand-500: 43 107 209;
+	--c-brand-600: 34 89 181;
+	--c-brand-700: 28 74 153;
+	--c-brand-800: 24 62 128;
+	--c-brand-900: 20 51 105;
+
+	/* Semantic: paid/success, pending/warning, overdue/error. */
+	--c-ok: 11 128 72;
+	--c-ok-bg: 214 247 232;
+	--c-ok-border: 165 230 198;
+	--c-warn: 154 91 17;
+	--c-warn-2: 130 76 14;
+	--c-warn-bg: 253 240 220;
+	--c-warn-border: 246 214 160;
+	--c-danger: 223 28 65;
+	--c-danger-bg: 255 235 236;
+	--c-danger-border: 250 200 207;
+	--c-row-selected: 240 247 254;
+	--c-nav: 113 119 132;          /* #717784 */
+	--c-nav-active: 65 134 230;    /* #4186E6, LunaPOS brand */
+	--c-avatar: 29 36 51;          /* #1D2433 */
 
 	/* Chrome and effects that sit outside the palette. */
-	--c-shadow: 28 42 70;        /* shadows are tinted with the page's blue-grey */
-	--c-overlay: 20 30 50;       /* modal backdrops */
-	--c-skeleton: 238 240 243;
+	--c-shadow: 14 18 27;        /* LunaPOS shadows are tinted with its ink */
+	--c-overlay: 14 18 27;       /* modal backdrops */
+	--c-skeleton: 241 243 246;
 	--c-shimmer: 255 255 255;
-	--c-row-hover: 245 248 252;
-	--c-scroll-thumb: 207 212 218;
-	--c-scroll-thumb-hover: 180 187 196;
-	--c-focus-ring: 196 201 208;
+	--c-row-hover: 250 251 252;
+	--c-scroll-thumb: 202 207 216;
+	--c-scroll-thumb-hover: 153 160 174;
+	--c-focus-ring: 43 107 209;
 
-	/* Group and customer avatars. Sampled from the brand's neighbourhood
-	   rather than the full wheel, so a list of them does not turn into a
-	   rainbow fighting the one blue this app is built on. */
-	--c-tint-1-bg: 226 237 255; --c-tint-1-fg: 34 99 187;
-	--c-tint-2-bg: 230 240 248; --c-tint-2-fg: 31 96 136;
-	--c-tint-3-bg: 233 236 247; --c-tint-3-fg: 65 76 138;
-	--c-tint-4-bg: 228 241 238; --c-tint-4-fg: 29 107 92;
-	--c-tint-5-bg: 240 236 248; --c-tint-5-fg: 90 74 140;
-	--c-tint-6-bg: 232 241 230; --c-tint-6-fg: 63 107 52;
+	/* Group and customer avatars, drawn from LunaPOS's status pairs so a list
+	   of them stays inside the system's own colours. */
+	--c-tint-1-bg: 235 243 253; --c-tint-1-fg: 42 99 184;
+	--c-tint-2-bg: 228 244 246; --c-tint-2-fg: 18 114 134;
+	--c-tint-3-bg: 238 228 255; --c-tint-3-fg: 91 51 214;
+	--c-tint-4-bg: 214 247 232; --c-tint-4-fg: 11 128 72;
+	--c-tint-5-bg: 255 239 222; --c-tint-5-fg: 194 84 10;
+	--c-tint-6-bg: 225 246 255; --c-tint-6-fg: 3 105 161;
 
-	/* Shadows are tinted with the page's blue-grey rather than pure black, so a
-	   lifted surface reads as sitting on this background. */
-	--shadow-card: 0 1px 2px rgb(var(--c-shadow) / 0.04), 0 1px 3px rgb(var(--c-shadow) / 0.06);
-	--shadow-card-hover: 0 2px 4px rgb(var(--c-shadow) / 0.05), 0 8px 20px rgb(var(--c-shadow) / 0.09);
-	--shadow-pop: 0 4px 10px rgb(var(--c-shadow) / 0.08), 0 14px 34px rgb(var(--c-shadow) / 0.14);
-	--shadow-float: 0 10px 20px rgb(var(--c-shadow) / 0.10), 0 24px 60px rgb(var(--c-shadow) / 0.18);
+	/* LunaPOS effects: a 1px button lift, a soft menu drop, and a 3px blue
+	   halo at 18% for keyboard focus. */
+	--shadow-card: 0 1px 2px rgb(13 13 18 / 0.06);
+	--shadow-card-hover: 0 1px 2px rgb(14 18 27 / 0.04), 0 8px 20px -8px rgb(14 18 27 / 0.12);
+	--shadow-pop: 0 16px 32px -12px rgb(14 18 27 / 0.12), 0 1px 2px rgb(14 18 27 / 0.04);
+	--shadow-float: -12px 0 28px rgb(14 18 27 / 0.12), 0 16px 32px -12px rgb(14 18 27 / 0.16);
 	--shadow-inner-line: inset 0 -1px 0 rgb(var(--c-line-3));
+	--ring: 0 0 0 3px rgb(43 107 209 / 0.18);
+	/* LunaPOS floating panel: pickers, dropdowns and menus. */
+	--shadow-menu: 0 12px 16px -4px rgb(28 32 43 / 0.08), 0 4px 6px -2px rgb(28 32 43 / 0.03);
 
 	/* Surfaces that float above the page: the undo toast, the selection bar and
 	   the lost-sale hover card. On a light page they are dark for contrast; on a
@@ -113,10 +544,10 @@
 	   This is why they cannot simply use `bg-heading`: that token inverts with
 	   the theme, so a bar painted with it and labelled `text-white` ends up
 	   white-on-white in dark mode. */
-	--c-float-bg: 35 40 48;
+	--c-float-bg: 29 36 51;
 	--c-float-fg: 255 255 255;
-	--c-float-muted: 138 147 160;
-	--c-float-border: 58 66 76;
+	--c-float-muted: 153 160 174;
+	--c-float-border: 55 63 80;
 }
 
 :root[data-theme='dark'] {
@@ -140,9 +571,13 @@
 	--c-muted-3: 99 107 117;
 	--c-muted-4: 74 82 92;
 	--icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-	--c-brand: 77 148 251;
-	--c-link: 106 168 253;
-	--c-link-hover: 141 189 254;
+	/* LunaPOS primary, lifted for a dark ground: #2B6BD1 itself sits too
+	   close to the surfaces to carry white text with contrast to spare. */
+	--c-brand: 65 134 230;
+	--c-link: 110 163 240;
+	--c-link-hover: 146 188 246;
+	--ring: 0 0 0 3px rgb(65 134 230 / 0.35);
+	--shadow-menu: 0 4px 10px rgb(0 0 0 / 0.45), 0 14px 34px rgb(0 0 0 / 0.60);
 	--c-brand-bg: 22 35 58;
 	--c-brand-border: 43 69 112;
 	--c-brand-50: 20 29 43;
@@ -150,8 +585,8 @@
 	--c-brand-200: 30 58 95;
 	--c-brand-300: 43 84 136;
 	--c-brand-400: 58 114 184;
-	--c-brand-500: 77 148 251;
-	--c-brand-600: 106 168 253;
+	--c-brand-500: 65 134 230;
+	--c-brand-600: 110 163 240;
 	--c-brand-700: 141 189 254;
 	--c-brand-800: 179 211 254;
 	--c-brand-900: 214 232 255;
@@ -166,6 +601,9 @@
 	--c-danger-bg: 44 23 25;
 	--c-danger-border: 92 44 46;
 	--c-row-selected: 26 37 54;
+	--c-nav: 154 162 173;
+	--c-nav-active: 50 112 204;
+	--c-avatar: 57 65 76;
 
 	--c-shadow: 0 0 0;
 	--c-overlay: 0 0 0;
@@ -174,7 +612,7 @@
 	--c-row-hover: 30 36 45;
 	--c-scroll-thumb: 60 68 78;
 	--c-scroll-thumb-hover: 82 92 104;
-	--c-focus-ring: 90 100 112;
+	--c-focus-ring: 65 134 230;
 
 	--c-tint-1-bg: 23 39 63;  --c-tint-1-fg: 141 189 254;
 	--c-tint-2-bg: 20 38 50;  --c-tint-2-fg: 125 186 220;
@@ -209,8 +647,11 @@ body {
 }
 
 body {
-	font-family: 'Lato', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+	font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
 		sans-serif;
+	/* LunaPOS body: 13/16 regular. Almost every element states its own size,
+	   so this only reaches text that never asked for one. */
+	font-size: 13px;
 	color: rgb(var(--c-body));
 	/* One flat ground. Cards separate from it by their border, not by a wash. */
 	background: rgb(var(--c-app));
@@ -218,12 +659,15 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 }
 
-a {
+/* :where() keeps these at zero specificity. As plain `a` and `a:hover` they
+   outranked every utility on a link, so hovering the active sidebar item
+   turned its white label link-blue on the blue pill. */
+:where(a) {
 	color: rgb(var(--c-link));
 	text-decoration: none;
 }
 
-a:hover {
+:where(a:hover) {
 	color: rgb(var(--c-link-hover));
 	text-decoration: underline;
 }
@@ -262,12 +706,14 @@ input::placeholder {
 	color: rgb(var(--c-muted-3));
 }
 
-/* A hairline focus ring for things you operate — buttons, links, the custom
-   checkbox. A real `outline` rather than a spread box-shadow, so it follows
-   each element's own border-radius and never reads as a halo. */
+/* LunaPOS keyboard focus: a 3px blue halo at 18% outside the border, for the
+   things you operate — buttons, links, the custom checkbox.
+
+   :focus-visible rather than :focus, so it appears for the keyboard and never
+   under a mouse click on a button. Text fields are handled separately below. */
 :focus-visible {
-	outline: 1px solid rgb(var(--c-focus-ring));
-	outline-offset: 1px;
+	outline: none;
+	box-shadow: var(--ring);
 }
 
 /* Text fields are the exception, and they have to be.
@@ -289,6 +735,12 @@ textarea:focus-visible,
 select:focus,
 select:focus-visible {
 	outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+	box-shadow: none;
 }
 
 /* Every button and control settles under the pointer the same way. */
@@ -364,7 +816,7 @@ input[type='number'] {
 	position: relative;
 	overflow: hidden;
 	background: rgb(var(--c-skeleton));
-	border-radius: 3px;
+	border-radius: 4px;
 }
 
 .skeleton::after {

@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useCallback, useId, useState, useRef, useEffect, useMemo } from 'react';
+import Floating, { Check, Chevron, SearchIcon } from '../ui/Floating';
 
 /**
  * Customer dropdown: avatar initial, name, grey company line. Keyboard driven
@@ -24,8 +25,10 @@ export default function CustomerPicker({
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState('');
 	const [active, setActive] = useState(0);
-	const wrapRef = useRef(null);
+	const triggerRef = useRef(null);
 	const inputRef = useRef(null);
+	const panelId = useId();
+	const close = useCallback(() => setOpen(false), []);
 	const listRef = useRef(null);
 
 	const selected = customers.find((c) => c.contact_id === value);
@@ -42,14 +45,6 @@ export default function CustomerPicker({
 			: customers;
 		return list.slice(0, 100);
 	}, [customers, search]);
-
-	useEffect(() => {
-		const onDown = (e) => {
-			if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
-		};
-		document.addEventListener('mousedown', onDown);
-		return () => document.removeEventListener('mousedown', onDown);
-	}, []);
 
 	useEffect(() => {
 		if (open) setTimeout(() => inputRef.current?.focus(), 40);
@@ -99,9 +94,11 @@ export default function CustomerPicker({
 	};
 
 	return (
-		<div className="flex items-start gap-2">
-			<div ref={wrapRef} className="relative flex-1 min-w-0">
+		<div className="flex items-start">
+			<div className="flex-1 min-w-0">
 				<button
+					ref={triggerRef}
+					aria-controls={open ? panelId : undefined}
 					onClick={() => !loading && setOpen((v) => !v)}
 					onKeyDown={(e) => {
 						if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
@@ -111,42 +108,34 @@ export default function CustomerPicker({
 					}}
 					aria-haspopup="listbox"
 					aria-expanded={open}
-					className={`w-full h-[38px] px-3 border rounded bg-surface flex items-center justify-between cursor-pointer text-[13.5px] transition-all duration-200 ease-smooth ${
-						open
-							? 'border-line-2'
-							: invalid
-								? 'border-danger'
-								: 'border-line-2'
-					} ${selected ? 'text-body' : 'text-muted-3'}`}>
-					<span className="truncate">
+					type="button"
+					data-invalid={invalid || undefined}
+					className="lp-trigger !rounded-r-none">
+					<span className={`lp-label ${selected ? '' : 'lp-placeholder'}`}>
 						{loading
 							? 'Loading customers…'
 							: selected
 								? selected.contact_name
 								: 'Select or add a customer'}
 					</span>
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						className={`text-muted flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
-						<path d="M6 9l6 6 6-6" />
-					</svg>
+					<Chevron />
 				</button>
 
-				{open && !loading && (
-					<div className="absolute top-[42px] left-0 right-0 sm:min-w-[320px] animate-slide-down bg-surface border border-line-2 rounded shadow-pop z-30 overflow-hidden">
-						<div className="p-2">
-							<div className="flex items-center gap-2 h-9 border border-line-2 rounded px-[9px] transition-colors focus-within:border-muted-3">
-								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted-3">
-									<circle cx="11" cy="11" r="7" />
-									<path d="M21 21l-4-4" strokeLinecap="round" />
-								</svg>
+				<Floating
+					id={panelId}
+					open={open && !loading}
+					anchorRef={triggerRef}
+					onClose={close}
+					width={430}
+					className="!overflow-hidden"
+					naturalHeight={(pop) => {
+						const l = listRef.current;
+						return l ? l.scrollHeight + pop.offsetHeight - l.offsetHeight : pop.scrollHeight;
+					}}
+					deps={[results.length]}>
+						<div>
+							<div className="lp-query">
+								<SearchIcon />
 								<input
 									ref={inputRef}
 									value={search}
@@ -154,18 +143,15 @@ export default function CustomerPicker({
 									onKeyDown={onKeyDown}
 									placeholder="Search"
 									aria-label="Search customers"
-									className="border-none outline-none text-[13px] w-full bg-transparent"
 								/>
 							</div>
 						</div>
 
-						<div ref={listRef} className="max-h-[260px] overflow-auto" role="listbox">
+						<div ref={listRef} className="min-h-0 max-h-[300px] overflow-auto grid gap-0.5" role="listbox">
 							{error ? (
-								<div className="px-3.5 py-4 text-center text-danger text-[12.5px]">
-									{error}
-								</div>
+								<div className="lp-emptyrow !text-danger">{error}</div>
 							) : results.length === 0 ? (
-								<div className="px-3.5 py-4 text-center text-muted-2 text-[12.5px]">
+								<div className="lp-emptyrow">
 									{search ? `No customers match “${search}”` : 'No customers'}
 								</div>
 							) : (
@@ -177,51 +163,39 @@ export default function CustomerPicker({
 											data-idx={i}
 											role="option"
 											aria-selected={c.contact_id === value}
+											data-active={isActive}
 											onMouseEnter={() => setActive(i)}
 											onClick={() => pick(c)}
-											className={`flex items-center gap-2.5 px-3.5 py-[9px] text-[13.5px] cursor-pointer border-t border-line-4 ${
-												isActive
-												? 'bg-brand text-white'
-												: 'text-body hover:bg-brand-50'
-											}`}>
-											<span
-												className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold flex-shrink-0 ${
-													isActive
-														? 'bg-white/25 text-white'
-														: 'bg-line-4 text-muted'
-												}`}>
+											className="lp-searchrow">
+											<span className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold flex-shrink-0 bg-surface-2 text-muted border border-line">
 												{(c.contact_name || '?').charAt(0).toUpperCase()}
 											</span>
-											<span className="min-w-0">
-												<span className="block truncate font-bold">
+											<span className="min-w-0 flex-1">
+												<span className="block truncate font-bold text-[13px] text-heading">
 													{c.contact_name}
 												</span>
 												{c.company_name && (
-													<span
-														className={`block truncate text-[11.5px] ${
-															isActive ? 'text-white/80' : 'text-muted-2'
-														}`}>
-														{c.company_name}
-													</span>
+													<span className="lp-moreline !block truncate">{c.company_name}</span>
 												)}
 											</span>
+											{c.contact_id === value && <Check />}
 										</div>
 									);
 								})
 							)}
 						</div>
-					</div>
-				)}
+				</Floating>
 			</div>
 
 			<button
 				onClick={onOpenAdvanced}
 				title="Advanced customer search"
 				aria-label="Advanced customer search"
-				className="w-[38px] h-[38px] rounded border border-line-2 bg-surface flex items-center justify-center cursor-pointer text-body-3 hover:bg-surface-2 flex-shrink-0">
-				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-					<circle cx="11" cy="11" r="7" />
-					<path d="M21 21l-4-4" strokeLinecap="round" />
+				type="button"
+				className="w-9 h-9 rounded-r-lg border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white flex items-center justify-center cursor-pointer flex-shrink-0">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+					<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+					<path d="M21 21l-6 -6" />
 				</svg>
 			</button>
 		</div>

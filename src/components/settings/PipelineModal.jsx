@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ColorWheel from './ColorWheel';
+import Select from '../ui/Select';
 import { savePipeline } from '../../lib/poFollowups';
 import { PALETTE, isCustomTone, normaliseTone, toneDot, toneStyle } from '../../lib/tones';
 import { anchoredStyle, useAnchoredPosition } from '../../lib/useAnchoredPosition';
+
+const CHASE_ANCHORS = [
+	{ value: 'stage', label: 'entering this stage' },
+	{ value: 'promise', label: 'the promised dispatch date' },
+];
 
 // The Tailwind 500-ish value behind each palette dot, so the wheel opens on a
 // stage's current colour rather than on white. Only a starting point: moving
@@ -281,6 +287,17 @@ export default function PipelineModal({ workflow, onClose, onSaved }) {
 	});
 	const paletteRow = rows.find((r) => r.key === paletteFor);
 
+	// Into the swatches once placed, on the colour in use, so the keyboard
+	// starts where the pointer would.
+	const palettePlaced = !!palettePlace;
+	useEffect(() => {
+		if (!palettePlaced) return;
+		const p = palettePop.current;
+		(p?.querySelector('[aria-pressed="true"]') ?? p?.querySelector('button'))?.focus({
+			preventScroll: true,
+		});
+	}, [palettePlaced]);
+
 	const iconButton = (active, activeClasses) =>
 		`w-8 h-8 rounded flex items-center justify-center border cursor-pointer flex-shrink-0 transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${
 			active
@@ -342,7 +359,8 @@ export default function PipelineModal({ workflow, onClose, onSaved }) {
 											onClick={() => setPaletteFor((k) => (k === r.key ? null : r.key))}
 											aria-label={`Colour of ${r.name || 'this stage'}`}
 											aria-expanded={paletteFor === r.key}
-											className="w-7 h-7 rounded-full flex items-center justify-center bg-transparent border-none cursor-pointer hover:bg-surface-2">
+											aria-controls={paletteFor === r.key ? 'stage-colour-panel' : undefined}
+											className="w-7 h-7 rounded-full flex items-center justify-center bg-transparent border-none cursor-pointer hover:bg-surface-2 aria-expanded:shadow-[var(--ring)]">
 											<span className={`w-[18px] h-[18px] rounded-full ${toneDot(r.tone)}`} style={toneStyle(r.tone)} />
 										</button>
 									</div>
@@ -428,16 +446,15 @@ export default function PipelineModal({ workflow, onClose, onSaved }) {
 												className="w-[56px] h-7 rounded border border-line-2 px-2 text-[12.5px] bg-surface text-body outline-none focus:border-brand num"
 											/>
 											<span>days, counted from</span>
-											<select
-												value={r.chaseAnchor}
-												aria-label={`What those days are counted from for ${r.name || 'this stage'}`}
-												onChange={(e) =>
-													setChase(r.key, { chaseAnchor: e.target.value })
-												}
-												className="h-7 rounded border border-line-2 px-1.5 text-[12.5px] bg-surface text-body outline-none focus:border-brand cursor-pointer">
-												<option value="stage">entering this stage</option>
-												<option value="promise">the promised dispatch date</option>
-											</select>
+											<div className="w-[210px] max-w-full">
+												<Select
+													size="sm"
+													value={r.chaseAnchor}
+													ariaLabel={`What those days are counted from for ${r.name || 'this stage'}`}
+													onChange={(chaseAnchor) => setChase(r.key, { chaseAnchor })}
+													options={CHASE_ANCHORS}
+												/>
+											</div>
 										</div>
 
 										{r.chaseAfterDays !== '' && (
@@ -490,7 +507,7 @@ export default function PipelineModal({ workflow, onClose, onSaved }) {
 							type="button"
 							onClick={save}
 							disabled={saving}
-							className="h-10 px-5 rounded-lg border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13.5px] cursor-pointer disabled:opacity-60 flex items-center gap-2">
+							className="h-10 px-5 rounded-lg border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13.5px] cursor-pointer disabled:opacity-60 flex items-center gap-2">
 							{saving && (
 								<span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
 							)}
@@ -504,10 +521,11 @@ export default function PipelineModal({ workflow, onClose, onSaved }) {
 				createPortal(
 					<div
 						ref={palettePop}
+						id="stage-colour-panel"
 						data-palette
 						style={anchoredStyle(palettePlace)}
-						className="z-[110] p-3 overflow-y-auto bg-surface border border-line-2 rounded shadow-pop animate-fade-in">
-						<div className="text-[10.5px] font-black text-muted-3 tracking-[.08em] mb-1.5">PRESETS</div>
+						className="lp-pop z-[120] !p-3 animate-fade-in">
+						<div className="text-[11px] uppercase text-muted mb-1.5">Presets</div>
 						<div className="grid grid-cols-6 gap-1">
 							{PALETTE.map((p) => (
 								<button
@@ -519,16 +537,17 @@ export default function PipelineModal({ workflow, onClose, onSaved }) {
 										update(paletteRow.key, { tone: p.id });
 										setPaletteFor(null);
 									}}
+									aria-pressed={paletteRow.tone === p.id}
 									className={`w-7 h-7 rounded-full flex items-center justify-center bg-transparent cursor-pointer border-2 ${
-										paletteRow.tone === p.id ? 'border-heading' : 'border-transparent hover:border-line-2'
+										paletteRow.tone === p.id ? 'border-brand' : 'border-transparent hover:border-line-2'
 									}`}>
 									<span className={`w-[18px] h-[18px] rounded-full ${p.dot}`} />
 								</button>
 							))}
 						</div>
 
-						<div className="flex items-center justify-between mt-3 mb-2 pt-3 border-t border-line-4">
-							<span className="text-[10.5px] font-black text-muted-3 tracking-[.08em]">CUSTOM</span>
+						<div className="flex items-center justify-between mt-3 mb-2 pt-3 border-t border-line">
+							<span className="text-[11px] uppercase text-muted">Custom</span>
 							{isCustomTone(paletteRow.tone) && (
 								<span className="text-[10.5px] font-bold text-brand">In use</span>
 							)}

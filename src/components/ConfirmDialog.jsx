@@ -38,7 +38,7 @@ export default function ConfirmDialog({
 	const confirmClasses =
 		tone === 'danger'
 			? 'border-danger bg-danger text-white hover:brightness-95'
-			: 'border-brand bg-brand hover:bg-brand-600 text-white';
+			: 'border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white';
 
 	return (
 		<div

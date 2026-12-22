@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../lib/auth';
+import AppLogo from '../components/AppLogo';
 
 /**
  * The sign-in screen.
@@ -36,12 +37,10 @@ export default function LoginPage() {
 				onSubmit={submit}
 				className="w-full max-w-[400px] bg-surface border border-line rounded shadow-float p-8 animate-fade-up">
 				<div className="flex items-center gap-3 mb-7">
-					<div className="w-11 h-11 rounded bg-brand flex items-center justify-center text-white font-black text-[20px]">
-						L
-					</div>
+					<AppLogo size={44} />
 					<div>
 						<div className="font-black text-[18px] text-heading tracking-[-.02em] leading-tight">
-							Low<span className="text-brand-600">Stock</span>Items
+							LowStockItems
 						</div>
 						<div className="text-[12.5px] text-muted-2">
 							Purchasing, on top of Zoho Books
@@ -89,7 +88,7 @@ export default function LoginPage() {
 				<button
 					type="submit"
 					disabled={busy}
-					className="w-full h-10 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-black text-[13.5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors">
+					className="w-full h-10 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-black text-[13.5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors">
 					{busy && (
 						<span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
 					)}

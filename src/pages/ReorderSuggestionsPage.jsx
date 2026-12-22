@@ -9,6 +9,7 @@ import {
 } from '../lib/reorderRun';
 import UndoToast from '../components/UndoToast';
 import { useIsDesktop } from '../lib/useMediaQuery';
+import PageToolbar from '../components/ui/PageToolbar';
 
 const COLS = 'minmax(0,2.4fr) minmax(0,1.7fr) minmax(0,1.7fr) 130px';
 const UNDO_WINDOW = 5000;
@@ -161,19 +162,8 @@ export default function ReorderSuggestionsPage() {
 		: 0;
 
 	return (
-		<div className="px-4 sm:px-6 lg:px-7 pt-5 lg:pt-6 pb-20 max-w-[1400px]">
-			{/* Title row */}
-			<div className="flex items-end gap-3.5 mb-5 flex-wrap">
-				<div className="min-w-0">
-					<h1 className="text-[20px] lg:text-[23px] font-black text-heading tracking-[-.02em] m-0">
-						Reorder point suggestions
-					</h1>
-					<p className="text-[13px] text-muted-2 m-0 mt-1">
-						Proposed reorder points and capacities for active, stock-tracked
-						items, from a year of sales and your logged lost sales.
-					</p>
-				</div>
-				<div className="flex-1" />
+		<div className="px-4 sm:px-[22px] pb-20">
+			<PageToolbar title="Reorder point suggestions">
 
 				{suggestions && (
 					<button
@@ -190,7 +180,7 @@ export default function ReorderSuggestionsPage() {
 				<button
 					onClick={suggestions ? approveAll : compute}
 					disabled={busy || (suggestions && counts.pending === 0)}
-					className="h-10 sm:h-9 flex-1 sm:flex-none px-[18px] rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 ease-smooth">
+					className="h-10 sm:h-9 flex-1 sm:flex-none px-[18px] rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 ease-smooth">
 					{busy && (
 						<span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
 					)}
@@ -200,7 +190,7 @@ export default function ReorderSuggestionsPage() {
 							? `Approve all${counts.pending ? ` (${counts.pending})` : ''}`
 							: 'Compute suggestions'}
 				</button>
-			</div>
+			</PageToolbar>
 
 			{progress && (
 				<div className="mb-4 max-w-[760px] bg-surface border border-line rounded px-[18px] py-3.5">
@@ -281,12 +271,12 @@ export default function ReorderSuggestionsPage() {
 			{/* Table */}
 			<div className="bg-surface border border-line rounded overflow-hidden">
 				<div
-					className="hidden lg:grid px-5 py-3 bg-surface-2 border-b border-line text-[10.5px] font-black text-muted tracking-[.06em]"
+					className="hidden lg:grid px-5 py-[15px] bg-surface-2 border-b border-line text-[13px] leading-4 font-bold text-heading"
 					style={{ gridTemplateColumns: COLS }}>
-					<div>ITEM</div>
-					<div>REORDER POINT</div>
-					<div>MAX CAPACITY</div>
-					<div className="text-right">DECISION</div>
+					<div>Item</div>
+					<div>Reorder point</div>
+					<div>Max capacity</div>
+					<div className="text-right">Decision</div>
 				</div>
 
 				{suggestions === null ? (
@@ -314,7 +304,7 @@ export default function ReorderSuggestionsPage() {
 						<button
 							onClick={compute}
 							disabled={busy}
-							className="mt-4 h-9 px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer disabled:opacity-40">
+							className="mt-4 h-9 px-[14px] rounded border border-line-2 bg-surface hover:bg-surface-2 text-heading font-bold text-[13px] shadow-card cursor-pointer disabled:opacity-40">
 							Compute suggestions
 						</button>
 					</div>

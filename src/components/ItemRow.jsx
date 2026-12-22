@@ -188,8 +188,8 @@ export default function ItemRow({ item, selected, toggleSelect, style }) {
 	/* ── Table row, lg and up ─────────────────────────────────────────────── */
 	return (
 		<div
-			className={`item-row grid px-[18px] py-[13px] border-b border-line-4 text-[13.5px] items-center ${
-				selected ? 'bg-row-selected' : 'bg-surface'
+			className={`item-row grid px-[14px] py-2 min-h-[54px] border-b border-line-4 text-[13px] leading-4 items-center ${
+				selected ? 'bg-row-selected' : 'bg-surface hover:bg-surface-3'
 			}`}
 			style={{ gridTemplateColumns: LOW_TABLE_COLS, ...style }}>
 			<div>

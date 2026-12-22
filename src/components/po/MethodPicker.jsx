@@ -498,7 +498,7 @@ export default function MethodPicker({ lines, onApply }) {
 						{preview && !compare && (
 							<button
 								onClick={() => apply(preview.methods[0])}
-								className="h-10 sm:h-[38px] flex-1 sm:flex-none px-4 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[13px] cursor-pointer transition-all duration-200 ease-smooth animate-pop-in">
+								className="h-10 sm:h-[38px] flex-1 sm:flex-none px-4 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[13px] cursor-pointer transition-all duration-200 ease-smooth animate-pop-in">
 								Use these quantities
 							</button>
 						)}
@@ -547,10 +547,10 @@ export default function MethodPicker({ lines, onApply }) {
 						<div className="max-h-[320px] overflow-auto [&>*]:min-w-[560px]">
 							<div
 								style={{ gridTemplateColumns: gridCols }}
-								className="grid bg-surface-2 border-b border-line text-[10px] font-black text-muted tracking-[.06em] sticky top-0 z-10">
-								<div className="px-3 py-1.5">ITEM</div>
-								<div className="px-3 py-1.5 text-right">ON HAND</div>
-								<div className="px-3 py-1.5 text-right">MAX</div>
+								className="grid bg-surface-2 border-b border-line text-[12px] leading-4 font-bold text-heading sticky top-0 z-10">
+								<div className="px-3 py-1.5">Item</div>
+								<div className="px-3 py-1.5 text-right">On hand</div>
+								<div className="px-3 py-1.5 text-right">Max</div>
 								{preview.windows.map((w) => (
 									<div key={w} className="px-3 py-1.5 text-right">
 										SOLD {w}D
@@ -610,7 +610,7 @@ export default function MethodPicker({ lines, onApply }) {
 										{compare && (
 											<button
 												onClick={() => apply(m)}
-												className="mt-1 h-[26px] px-2.5 rounded border border-brand bg-brand hover:bg-brand-600 text-white font-bold text-[11px] cursor-pointer">
+												className="mt-1 h-[26px] px-2.5 rounded border border-brand bg-brand hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-[11px] cursor-pointer">
 												Use
 											</button>
 										)}

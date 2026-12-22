@@ -55,9 +55,31 @@ module.exports = {
 				'danger-bg': 'rgb(var(--c-danger-bg) / <alpha-value>)',
 				'danger-border': 'rgb(var(--c-danger-border) / <alpha-value>)',
 				'row-selected': 'rgb(var(--c-row-selected) / <alpha-value>)',
+				// LunaPOS chrome: sidebar link grey, the active parent's brand fill,
+				// and the account avatar.
+				nav: 'rgb(var(--c-nav) / <alpha-value>)',
+				'nav-active': 'rgb(var(--c-nav-active) / <alpha-value>)',
+				avatar: 'rgb(var(--c-avatar) / <alpha-value>)',
 			},
 			fontFamily: {
-				sans: ['Lato', 'system-ui', 'sans-serif'],
+				sans: ['Inter', 'system-ui', 'sans-serif'],
+			},
+			// LunaPOS (Inter) uses 400 / 500 / 600 only, and only those three are
+			// bundled. The UI was written in Lato's 700/900, so the two heavy
+			// names are remapped onto the system's own weights: `font-bold` is
+			// LunaPOS medium (labels, buttons, titles) and `font-black` its
+			// semibold (drawer titles, figures).
+			fontWeight: {
+				bold: '500',
+				black: '600',
+			},
+			// LunaPOS geometry: 8px for every control and panel, 4px for tags and
+			// checkboxes, 6px for thumbnails, 10px for a confirmation.
+			borderRadius: {
+				DEFAULT: '8px',
+				sm: '4px',
+				md: '6px',
+				lg: '10px',
 			},
 			// Shadows are tinted with the page's blue-grey rather than pure black,
 			// so a lifted surface reads as sitting on this background and not as a

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import AppLogo from './AppLogo';
+import AccountMenu from './AccountMenu';
 import { useIsDesktop, useIsWide } from '../lib/useMediaQuery';
 import {
 	subscribe as subscribeToRun,
@@ -16,8 +18,8 @@ import {
 } from '../lib/poRun';
 
 export const TOP_BAR_H = 52;
-export const SIDEBAR_W = 236;
-export const SIDEBAR_RAIL_W = 60;
+export const SIDEBAR_W = 232;
+export const SIDEBAR_RAIL_W = 68;
 
 const COLLAPSE_KEY = 'lsi:nav-collapsed';
 
@@ -199,26 +201,26 @@ export default function AppShell() {
 				to={item.to}
 				title={rail ? item.label : undefined}
 				aria-label={rail ? item.label : undefined}
-				className={`group relative flex items-center rounded no-underline hover:no-underline transition-colors duration-150 font-bold ${
+				className={`group relative flex items-center rounded no-underline hover:no-underline transition-colors duration-150 ${
 					rail
-						? 'justify-center w-10 h-10 mx-auto'
-						: 'gap-[11px] w-full px-3 py-3 lg:py-[9px] text-[14px] lg:text-[13.5px]'
+						? 'justify-center w-9 h-9 mx-auto'
+						: 'gap-2 w-full px-2.5 h-11 sm:h-8 text-[14px] leading-[18px]'
 				} ${
 					active
-						? 'bg-brand text-white'
-						: 'bg-transparent text-body-2 hover:bg-line-3 hover:text-heading'
+						? 'bg-nav-active text-white font-bold'
+						: 'bg-transparent text-nav hover:bg-line hover:text-heading'
 				}`}>
 				<svg
-					width="18"
-					height="18"
+					width="20"
+					height="20"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					strokeWidth="1.9"
+					strokeWidth="1.8"
 					strokeLinecap="round"
 					strokeLinejoin="round"
 					className={`flex-shrink-0 transition-colors duration-150 ${
-						active ? 'text-white' : 'text-muted-2 group-hover:text-body-2'
+						active ? 'text-white' : 'text-nav group-hover:text-heading'
 					}`}>
 					{item.icon}
 				</svg>
@@ -256,7 +258,7 @@ export default function AppShell() {
 	return (
 		<div className="min-h-screen flex flex-col text-left">
 			{/* TOP BAR */}
-			<div className="h-[52px] bg-surface border-b border-line flex items-center px-3 lg:px-5 gap-2 lg:gap-[11px] sticky top-0 z-40 flex-shrink-0">
+			<div className="h-[var(--topbar-h)] bg-surface border-b border-line flex items-center px-3 sm:px-[22px] gap-2 sm:gap-[10px] sticky top-0 z-40 flex-shrink-0">
 				{/* Drawer trigger, phones only. 40px square so it is a thumb target
 				    rather than an icon you have to aim at. */}
 				<button
@@ -272,64 +274,34 @@ export default function AppShell() {
 					)}
 				</button>
 
-				<div className="w-[27px] h-[27px] rounded bg-brand flex items-center justify-center text-white font-black text-[14px] select-none flex-shrink-0">
-					L
-				</div>
-				<div className="font-black text-[15px] text-heading tracking-[-.01em] truncate">
-					Low<span className="text-brand-600">Stock</span>Items
+				<AppLogo size={36} shape="square" />
+				<div className="font-bold text-[18px] leading-[22px] text-heading truncate">
+					LowStockItems
 				</div>
 
 				<div className="flex-1" />
 
-				{/* Identity and the chrome actions need room to be legible, so below
-				    the fold-open width they move into the drawer footer. */}
+				{/* The Salon header's tools: 36px outlined icon buttons, then the
+				    account avatar, 14px apart. Below the fold-open width these move
+				    into the drawer footer. */}
 				{user && (
-					<span className="hidden sm:flex items-center gap-2 mr-1 min-w-0">
-						<span
-							className="w-[26px] h-[26px] rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-[11px] font-black flex-shrink-0"
-							title={user.email}>
-							{(user.displayName || user.email || '?').slice(0, 2).toUpperCase()}
-						</span>
-						<span className="hidden lg:block text-[12.5px] font-bold text-body-2 truncate max-w-[150px]">
-							{user.displayName}
-						</span>
-					</span>
+					<div className="hidden sm:flex items-center gap-[14px]">
+						<NavLink
+							to="/settings"
+							title="Settings"
+							aria-label="Settings"
+							className={`w-9 h-9 rounded-lg border flex items-center justify-center no-underline hover:no-underline transition-colors duration-150 ${
+								pathname.startsWith('/settings')
+									? 'border-brand bg-brand-50 text-brand'
+									: 'border-line-2 bg-surface text-heading hover:bg-surface-2 hover:text-heading'
+							}`}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+								<SettingsIcon />
+							</svg>
+						</NavLink>
+						<AccountMenu user={user} onSignOut={signOut} />
+					</div>
 				)}
-
-				{user && (
-					<NavLink
-						to="/settings"
-						title="Settings"
-						className={`hidden sm:flex items-center justify-center h-9 w-9 lg:w-auto lg:px-3 rounded border text-[12.5px] font-bold no-underline hover:no-underline ${
-							pathname.startsWith('/settings')
-								? 'border-brand-200 bg-brand-50 text-brand-700'
-								: 'border-line-2 bg-surface text-body-3 hover:text-heading'
-						}`}>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="lg:hidden">
-							<SettingsIcon />
-						</svg>
-						<span className="hidden lg:inline">Settings</span>
-					</NavLink>
-				)}
-
-				<button
-					onClick={signOut}
-					title="Log out"
-					className="hidden sm:flex group items-center justify-center gap-2 h-9 w-9 lg:w-auto lg:px-3 rounded border border-line-2 bg-surface text-body-3 font-bold text-[12.5px] cursor-pointer hover:border-danger-border hover:bg-danger-bg hover:text-danger">
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.9"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						className="transition-transform duration-200 group-hover:translate-x-0.5">
-						<SignOutIcon />
-					</svg>
-					<span className="hidden lg:inline">Log out</span>
-				</button>
 			</div>
 
 			{/* DRAWER — phones only */}
@@ -344,11 +316,9 @@ export default function AppShell() {
 						aria-label="Menu"
 						className="drawer-in w-[272px] max-w-[85vw] h-full bg-sidebar border-r border-line flex flex-col p-3 shadow-float">
 						<div className="flex items-center gap-2 px-1 pb-3 mb-1 border-b border-line">
-							<div className="w-[27px] h-[27px] rounded bg-brand flex items-center justify-center text-white font-black text-[14px]">
-								L
-							</div>
-							<div className="font-black text-[15px] text-heading flex-1">
-								Low<span className="text-brand-600">Stock</span>Items
+							<AppLogo size={36} shape="square" />
+							<div className="font-bold text-[18px] leading-[22px] text-heading flex-1">
+								LowStockItems
 							</div>
 							<button
 								onClick={() => setDrawerOpen(false)}
@@ -360,8 +330,8 @@ export default function AppShell() {
 							</button>
 						</div>
 
-						<div className="text-[10px] font-black text-muted-3 tracking-[.09em] px-3 pt-1 pb-2">
-							WORKSPACE
+						<div className="text-[11px] leading-[14px] font-bold text-nav tracking-[.04em] px-2.5 pt-1 pb-2">
+							MAIN MENU
 						</div>
 						<div className="flex flex-col gap-1">
 							{NAV.map((item) => navItem(item, { rail: false }))}
@@ -416,27 +386,27 @@ export default function AppShell() {
 				    would take a quarter of the width. */}
 				<nav
 					style={{ width: navWidth }}
-					className={`hidden sm:flex flex-shrink-0 bg-sidebar border-r border-line py-4 flex-col gap-1 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto overflow-x-hidden self-start transition-[width] duration-200 ease-smooth ${
-						collapsed ? 'px-2.5' : 'px-3'
+					className={`hidden sm:flex flex-shrink-0 bg-sidebar border-r border-line-2 py-[14px] flex-col gap-[14px] sticky top-[var(--topbar-h)] h-[calc(100vh-var(--topbar-h))] overflow-y-auto overflow-x-hidden self-start transition-[width] duration-200 ease-smooth ${
+						collapsed ? 'px-4' : 'px-[22px]'
 					}`}>
 					{!collapsed && (
-						<div className="text-[10px] font-black text-muted-3 tracking-[.09em] px-3 pt-1 pb-2">
-							WORKSPACE
+						<div className="text-[11px] leading-[14px] font-bold text-nav tracking-[.04em]">
+							MAIN MENU
 						</div>
 					)}
 
-					<div className={collapsed ? 'flex flex-col gap-2' : 'flex flex-col gap-1'}>
+					<div className="flex flex-col gap-1">
 						{NAV.map((item) => navItem(item, { rail: collapsed }))}
 					</div>
 
 					<div className="flex-1" />
 
 					{!collapsed && (
-						<div className="mx-1 mb-2 rounded border border-line bg-surface p-3">
+						<div className="rounded border border-line bg-surface px-3 py-2.5">
 							<div className="flex items-center gap-2">
 								<span className="w-1.5 h-1.5 rounded-full bg-ok" />
-								<span className="text-[10.5px] font-black text-body-3 tracking-[.06em]">
-									CONNECTED TO ZOHO
+								<span className="text-[11px] leading-[14px] font-bold text-heading">
+									Connected to Zoho
 								</span>
 							</div>
 						</div>
@@ -446,8 +416,8 @@ export default function AppShell() {
 						onClick={toggleCollapsed}
 						title={collapsed ? 'Expand menu' : 'Collapse menu'}
 						aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
-						className={`flex items-center gap-2 rounded text-[12px] font-bold text-muted bg-transparent border-none cursor-pointer hover:bg-line-3 hover:text-body-2 ${
-							collapsed ? 'justify-center w-10 h-10 mx-auto' : 'px-3 py-2'
+						className={`flex items-center gap-2 rounded text-[13px] text-nav bg-transparent border-none cursor-pointer hover:bg-line hover:text-heading ${
+							collapsed ? 'justify-center w-9 h-9 mx-auto' : 'px-2.5 h-8'
 						}`}>
 						<svg
 							width="16"
